@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026年度 線形代数 後期中間模擬試験 クイズ</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header.app-header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    padding: 16px 20px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  header.app-header h1 { margin: 0; font-size: 1.3rem; }
+  header.app-header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+  .container { max-width: 960px; margin: 22px auto; padding: 0 16px 56px; }
+  .container.wide { max-width: 1120px; }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  h2 { margin-top: 0; font-size: 1.2rem; border-left: 4px solid var(--primary); padding-left: 10px; }
+  .setting-group { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .setting-group:last-of-type { border-bottom: none; }
+  .setting-label { font-weight: 700; display: block; margin-bottom: 8px; font-size: 0.95rem; }
+  .radio-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .radio-pill { flex: 1; min-width: 200px; position: relative; }
+  .radio-pill input { position: absolute; opacity: 0; pointer-events: none; }
+  .radio-pill label {
+    display: block; padding: 12px 14px; border: 2px solid var(--border);
+    border-radius: 10px; cursor: pointer; transition: all 0.15s; background: #fff;
+  }
+  .radio-pill label strong { display: block; font-size: 0.95rem; }
+  .radio-pill label span { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .radio-pill input:checked + label { border-color: var(--primary); background: #eff6ff; color: #1e3a8a; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 11px 22px; border-radius: 9px; border: none; font-size: 0.95rem;
+    font-weight: 700; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-lg { width: 100%; padding: 14px; font-size: 1.05rem; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hidden { display: none !important; }
+
+  /* ===== 共通数式スタイル ===== */
+  .status-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 14px; font-size: 0.9rem; color: var(--muted);
+  }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 700; background: #e0e7ff; color: #1e40af;
+  }
+  .badge-ok { background: var(--success-bg); color: var(--success); }
+  .badge-ng { background: var(--danger-bg); color: var(--danger); }
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+  .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+  .question-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 12px; }
+  .math-box {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 20px; margin: 12px 0 18px; text-align: center; overflow-x: auto;
+    font-family: "Cambria Math", "Times New Roman", "Yu Mincho", serif; font-size: 1.15rem;
+  }
+  .matrix-wrap { display: inline-flex; align-items: center; vertical-align: middle; margin: 2px 4px; }
+  .matrix-bracket {
+    display: inline-grid; gap: 2px 12px; padding: 4px 10px;
+    border-left: 1.8px solid #111; border-right: 1.8px solid #111;
+    border-radius: 10px / 48%; text-align: right;
+  }
+  .matrix-cell { min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.35; }
+  .eq-system { display: inline-flex; align-items: center; text-align: left; }
+  .eq-brace { font-size: 3.1rem; line-height: 0.9; font-weight: 300; margin-right: 6px; user-select: none; }
+  .eq-brace.tall { font-size: 4.5rem; }
+  .eq-brace.xtall { font-size: 5.8rem; }
+  .eq-lines { display: flex; flex-direction: column; gap: 2px; font-size: 1.02rem; line-height: 1.4; }
+  .perm-display { font-size: 1.35rem; letter-spacing: 0.14em; font-weight: 600; }
+  .target-ask {
+    margin-top: 10px; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    font-size: 0.95rem; font-weight: 700; color: #1e3a8a;
+  }
+
+  /* ===== 一問一答モード ===== */
+  .choices-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .choice-btn {
+    padding: 14px 12px; border: 2px solid var(--border); border-radius: 10px;
+    background: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: #f8fafc; }
+  .choice-btn.selected { border-color: var(--primary); background: #dbeafe; color: #1e3a8a; }
+  .choice-btn.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+  .choice-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+  .input-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .answer-input { flex: 1; min-width: 200px; padding: 12px 14px; font-size: 1.08rem; border: 2px solid var(--border); border-radius: 9px; outline: none; }
+  .answer-input:focus { border-color: var(--primary); }
+  .input-hint { font-size: 0.82rem; color: var(--muted); margin: -4px 0 14px; }
+  .feedback-box { border-radius: 10px; padding: 16px 18px; margin-top: 16px; border: 1.5px solid var(--border); }
+  .feedback-box.ok { background: #f0fdf4; border-color: #86efac; }
+  .feedback-box.ng { background: #fef2f2; border-color: #fca5a5; }
+  .feedback-head { font-size: 1.08rem; font-weight: 700; margin-bottom: 10px; }
+  .feedback-box.ok .feedback-head { color: var(--success); }
+  .feedback-box.ng .feedback-head { color: var(--danger); }
+  .detail-block { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-top: 10px; font-size: 0.92rem; }
+  .detail-block h4 { margin: 0 0 6px; font-size: 0.9rem; color: #1e3a8a; }
+  .detail-block pre { margin: 0; white-space: pre-wrap; font-family: inherit; line-height: 1.65; }
+  .nav-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  /* ===== 模擬試験（テスト用紙風）モード ===== */
+  .exam-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 23, 42, 0.94);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  }
+  .exam-toolbar-info { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 0.9rem; }
+  .exam-toolbar-info strong { color: #93c5fd; }
+  .exam-toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .exam-sheet {
+    background: #fffefb;
+    color: #111;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", "Times New Roman", serif;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 6px 24px rgba(15,23,42,0.12);
+    padding: 28px 30px 32px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .sheet-page-tag {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    font-size: 0.72rem;
+    color: #64748b;
+    letter-spacing: 0.08em;
+  }
+  .paper-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    border-bottom: 2px solid #111;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+  .paper-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin: 0;
+  }
+  .student-info {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.95rem;
+  }
+  .student-field {
+    border: none;
+    border-bottom: 1px solid #111;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.95rem;
+    text-align: center;
+    padding: 2px 4px;
+    outline: none;
+  }
+  .student-field.sm { width: 38px; }
+  .student-field.name { width: 130px; text-align: left; }
+  .student-field:focus { background: #fef9c3; }
+
+  .paper-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid #94a3b8;
+  }
+  @media (max-width: 820px) {
+    .paper-grid { grid-template-columns: 1fr; }
+    .paper-col:first-child { border-right: none !important; padding-right: 0 !important; border-bottom: 1.5px dashed #94a3b8; padding-bottom: 20px; margin-bottom: 20px; }
+    .paper-col:last-child { padding-left: 0 !important; }
+    .exam-sheet { padding: 18px 14px; }
+  }
+  .paper-col {
+    padding-top: 16px;
+  }
+  .paper-col:first-child {
+    border-right: 1px solid #94a3b8;
+    padding-right: 22px;
+  }
+  .paper-col:last-child {
+    padding-left: 22px;
+  }
+  .section-head {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin: 0 0 16px;
+    line-height: 1.55;
+  }
+  .section-num {
+    display: inline-block;
+    font-size: 1.08rem;
+    margin-right: 4px;
+  }
+  .paper-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dotted #cbd5e1;
+    flex-wrap: wrap;
+  }
+  .paper-item:last-child { border-bottom: none; }
+  .paper-q-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 170px;
+    overflow-x: auto;
+  }
+  .paper-subnum {
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    align-self: flex-start;
+    padding-top: 2px;
+  }
+  .paper-math {
+    font-family: "Cambria Math", "Times New Roman", "Yu Mincho", serif;
+    font-size: 1.02rem;
+  }
+  .paper-ans-box {
+    border: 1.3px solid #111;
+    background: #fff;
+    min-width: 155px;
+    max-width: 230px;
+    flex-shrink: 0;
+  }
+  .paper-ans-label {
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    border-bottom: 1px solid #475569;
+    background: #f8fafc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    color: #334155;
+  }
+  .paper-ans-body {
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .paper-ans-prefix {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .paper-input {
+    width: 100%;
+    min-width: 70px;
+    border: none;
+    border-bottom: 1px solid #94a3b8;
+    font-size: 1rem;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    padding: 3px 4px;
+    background: transparent;
+    outline: none;
+    color: #0f172a;
+  }
+  .paper-input:focus {
+    border-bottom-color: var(--primary);
+    background: #eff6ff;
+  }
+  .paper-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    width: 100%;
+  }
+  .paper-choices.single-col {
+    grid-template-columns: 1fr;
+  }
+  .paper-choice-btn {
+    border: 1px solid #64748b;
+    background: #fff;
+    color: #111;
+    padding: 4px 5px;
+    font-size: 0.8rem;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    cursor: pointer;
+    border-radius: 3px;
+    text-align: center;
+    transition: all 0.12s;
+    word-break: break-all;
+  }
+  .paper-choice-btn:hover { background: #f1f5f9; }
+  .paper-choice-btn.selected {
+    background: #1e293b;
+    color: #fff;
+    border-color: #0f172a;
+    font-weight: 700;
+  }
+
+  /* ===== 結果・見返し画面 ===== */
+  .score-banner { text-align: center; padding: 24px 16px; border-radius: 12px; margin-bottom: 20px; position: relative; }
+  .score-banner.pass { background: linear-gradient(135deg, #dcfce7, #bbf7d0); border: 2px solid #4ade80; color: #14532d; }
+  .score-banner.fail { background: linear-gradient(135deg, #fee2e2, #fecaca); border: 2px solid #f87171; color: #7f1d1d; }
+  .score-big { font-size: 2.8rem; font-weight: 800; line-height: 1.1; margin: 8px 0; }
+  .verdict-tag { display: inline-block; padding: 5px 18px; border-radius: 999px; font-weight: 800; font-size: 1.05rem; margin-top: 6px; }
+  .pass .verdict-tag { background: #16a34a; color: #fff; }
+  .fail .verdict-tag { background: #dc2626; color: #fff; }
+  .tab-bar { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+  .tab-btn { padding: 9px 18px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+  .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .review-card { border: 1.5px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; background: #fff; }
+  .review-card.is-wrong { border-left: 5px solid var(--danger); }
+  .review-card.is-right { border-left: 5px solid var(--success); }
+  .review-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .ans-compare { display: flex; flex-wrap: wrap; gap: 16px; background: #f8fafc; padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 10px; }
+
+  @media print {
+    header.app-header, .exam-toolbar, #setup-screen, #quiz-screen, #result-screen { display: none !important; }
+    body { background: #fff; }
+    .container, .container.wide { max-width: 100%; margin: 0; padding: 0; }
+    .exam-sheet { box-shadow: none; border: none; page-break-after: always; padding: 10mm; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>2026年度 線形代数 後期中間模擬試験 クイズ</h1>
+  <p>全20問（5点×20＝100点満点 ／ 赤点：60点未満）</p>
+</header>
+
+<div id="main-container" class="container">
+  <!-- ===== 設定画面 ===== -->
+  <div id="setup-screen" class="card">
+    <h2>出題設定</h2>
+
+    <div class="setting-group">
+      <span class="setting-label">1. クイズモード</span>
+      <div class="radio-row">
+        <div class="radio-pill">
+          <input type="radio" name="mode" id="mode-flash" value="flashcard" checked>
+          <label for="mode-flash">
+            <strong>一問一答（フラッシュカード）モード</strong>
+            <span>解答すると正誤を表示し、0.6秒後に自動で次の問題へ進みます</span>
+          </label>
+        </div>
+        <div class="radio-pill">
+          <input type="radio" name="mode" id="mode-exam" value="exam">
+          <label for="mode-exam">
+            <strong>模擬試験モード（テスト用紙風）</strong>
+            <span>実際の試験用紙（表・裏2枚）の形式で全20問を一気に解いて採点</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">2. 解答形式</span>
+      <div class="radio-row">
+        <div class="radio-pill">
+          <input type="radio" name="answerType" id="ans-choice" value="choice" checked>
+          <label for="ans-choice">
+            <strong>4択（選択式）</strong>
+            <span>選択肢から選ぶ形式（※符号問題は＋/−の2択）</span>
+          </label>
+        </div>
+        <div class="radio-pill">
+          <input type="radio" name="answerType" id="ans-input" value="input">
+          <label for="ans-input">
+            <strong>入力式</strong>
+            <span>数値・分数（例: 3/2）・符号・因数分解を解答欄に直接記入</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">3. 数字のランダム</span>
+      <div class="radio-row">
+        <div class="radio-pill">
+          <input type="radio" name="randomNum" id="rand-off" value="off" checked>
+          <label for="rand-off">
+            <strong>無し（模擬試験そのまま）</strong>
+            <span>2026年度模擬試験の元の数値をそのまま出題</span>
+          </label>
+        </div>
+        <div class="radio-pill">
+          <input type="radio" name="randomNum" id="rand-on" value="on">
+          <label for="rand-on">
+            <strong>有り（毎回ランダム生成）</strong>
+            <span>同じ問題形式で数値・順列・変数を毎回自動生成</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-group" id="order-setting-group">
+      <span class="setting-label">4. 問題の順番（一問一答モード）</span>
+      <div class="radio-row">
+        <div class="radio-pill">
+          <input type="radio" name="orderMode" id="order-seq" value="seq" checked>
+          <label for="order-seq">
+            <strong>順番通り</strong>
+            <span>大問1(1)から大問4(5)まで順に出題</span>
+          </label>
+        </div>
+        <div class="radio-pill">
+          <input type="radio" name="orderMode" id="order-rand" value="rand">
+          <label for="order-rand">
+            <strong>ランダム</strong>
+            <span>全20問の出題順をシャッフル</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <button id="btn-start" type="button" class="btn btn-primary btn-lg">クイズを開始する</button>
+  </div>
+
+  <!-- ===== 一問一答（フラッシュカード）画面 ===== -->
+  <div id="quiz-screen" class="hidden">
+    <div class="card">
+      <div class="status-bar">
+        <div>
+          <span class="badge" id="q-category">大問1</span>
+          <span style="margin-left:8px;font-weight:700;color:var(--text);" id="q-counter">第 1 / 20 問</span>
+        </div>
+        <div>
+          <span id="mode-indicator"></span>
+          <button id="btn-back-top" type="button" class="btn btn-secondary" style="padding:5px 12px;font-size:0.8rem;margin-left:8px;">設定に戻る</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-fill" id="progress-fill" style="width:5%"></div></div>
+
+      <div class="question-title" id="q-prompt"></div>
+      <div class="math-box" id="q-math"></div>
+
+      <div id="choice-area" class="choices-grid hidden"></div>
+
+      <div id="input-area" class="hidden">
+        <div class="input-row">
+          <input type="text" id="text-answer" class="answer-input" placeholder="解答を入力..." autocomplete="off">
+          <button id="btn-submit-input" type="button" class="btn btn-primary">解答する</button>
+        </div>
+        <div class="input-hint" id="input-hint"></div>
+      </div>
+
+      <div id="flash-feedback" class="feedback-box hidden">
+        <div class="feedback-head" id="fb-head"></div>
+        <div class="detail-block"><h4>【解答】</h4><pre id="fb-answer"></pre></div>
+        <div class="detail-block"><h4>【解き方】</h4><pre id="fb-method"></pre></div>
+        <div class="detail-block"><h4>【解説】</h4><pre id="fb-explain"></pre></div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="btn-prev" type="button" class="btn btn-secondary">← 前の問題</button>
+        <div style="display:flex;gap:10px;">
+          <button id="btn-next" type="button" class="btn btn-primary">次の問題 →</button>
+          <button id="btn-finish" type="button" class="btn btn-success hidden">採点・結果を見る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 模擬試験（テスト用紙風）画面 ===== -->
+  <div id="exam-paper-screen" class="hidden">
+    <div class="exam-toolbar">
+      <div class="exam-toolbar-info">
+        <span>📝 模擬試験モード（<span id="paper-mode-sub"></span>）</span>
+        <span>回答済み：<strong id="paper-answered-count">0 / 20</strong> 問</span>
+        <span>経過時間：<strong id="paper-timer">00:00</strong></span>
+      </div>
+      <div class="exam-toolbar-actions">
+        <button id="btn-paper-print" type="button" class="btn btn-secondary" style="padding:7px 14px;font-size:0.85rem;">印刷</button>
+        <button id="btn-paper-back" type="button" class="btn btn-secondary" style="padding:7px 14px;font-size:0.85rem;">設定に戻る</button>
+        <button id="btn-paper-submit" type="button" class="btn btn-success" style="padding:7px 16px;font-size:0.88rem;">答案を提出して採点する</button>
+      </div>
+    </div>
+
+    <!-- 表面（大問1・大問2） -->
+    <div id="exam-sheet-1" class="exam-sheet">
+      <div class="sheet-page-tag">表面（1 / 2）</div>
+      <div class="paper-header">
+        <h2 class="paper-title" style="border:none;padding:0;">2026 年度線形代数後期中間模擬試験</h2>
+        <div class="student-info">
+          <input type="text" id="st-year" class="student-field sm" placeholder="">年
+          <input type="text" id="st-class" class="student-field sm" placeholder="">組
+          <input type="text" id="st-num" class="student-field sm" placeholder="">番
+          <span style="margin-left:6px;">氏名</span>
+          <input type="text" id="st-name" class="student-field name" placeholder="（任意）">
+        </div>
+      </div>
+      <div class="paper-grid">
+        <div id="paper-col-1" class="paper-col">
+          <p class="section-head"><span class="section-num">1.</span> 次の順列の符号、すなわち偶順列ならば +、奇順列ならば − を答えよ。[5 点 × 5 = 25 点]</p>
+          <div id="paper-sec-1"></div>
+        </div>
+        <div id="paper-col-2" class="paper-col">
+          <p class="section-head"><span class="section-num">2.</span> 次の行列の行列式の値を求めよ。ただし、(3) は因数分解せよ。[5 点 × 5 = 25 点]</p>
+          <div id="paper-sec-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 裏面（大問3・大問4） -->
+    <div id="exam-sheet-2" class="exam-sheet">
+      <div class="sheet-page-tag">裏面（2 / 2）</div>
+      <div class="paper-grid" style="border-top:none;">
+        <div id="paper-col-3" class="paper-col">
+          <p class="section-head"><span class="section-num">3.</span> 次の連立方程式を解き、指定された未知数を答えよ。[5 点 × 5 = 25 点]</p>
+          <div id="paper-sec-3"></div>
+        </div>
+        <div id="paper-col-4" class="paper-col">
+          <p class="section-head"><span class="section-num">4.</span> 次の行列の逆行列を求め、指定された成分を答えよ。[5 点 × 5 = 25 点]</p>
+          <div id="paper-sec-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:8px;">
+      <button id="btn-paper-submit-bottom" type="button" class="btn btn-success btn-lg" style="max-width:420px;">答案を提出して採点する</button>
+    </div>
+  </div>
+
+  <!-- ===== 結果・見返し画面 ===== -->
+  <div id="result-screen" class="hidden">
+    <div class="card">
+      <div id="score-banner" class="score-banner">
+        <div id="score-student-line" style="font-size:0.9rem;margin-bottom:4px;font-weight:700;"></div>
+        <div style="font-weight:700;font-size:1rem;">採点結果</div>
+        <div class="score-big" id="score-text">0 点 / 100 点</div>
+        <div id="score-sub" style="font-size:0.95rem;margin-bottom:6px;"></div>
+        <div class="verdict-tag" id="verdict-tag"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+        <button id="btn-retry-wrong" type="button" class="btn btn-danger hidden" style="background:var(--danger);color:#fff;">間違えた問題だけをやり直す (<span id="retry-wrong-count">0</span>問)</button>
+        <button id="btn-restart" type="button" class="btn btn-primary">全20問をもう一度</button>
+        <button id="btn-result-top" type="button" class="btn btn-secondary">設定画面に戻る</button>
+      </div>
+
+      <h2>問題の見返し（解き方・解答・解説）</h2>
+      <div class="tab-bar">
+        <button id="tab-wrong" type="button" class="tab-btn active">間違えた問題 (<span id="wrong-count">0</span>)</button>
+        <button id="tab-all" type="button" class="tab-btn">全問 (<span id="all-count">20</span>)</button>
+      </div>
+      <div id="review-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function gcd(a, b) {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b !== 0) {
+      var t = a % b;
+      a = b;
+      b = t;
+    }
+    return a || 1;
+  }
+
+  function frac(n, d) {
+    if (d === undefined) d = 1;
+    if (d < 0) { n = -n; d = -d; }
+    if (n === 0) return { n: 0, d: 1 };
+    var g = gcd(n, d);
+    return { n: n / g, d: d / g };
+  }
+
+  function fSub(a, b) { return frac(a.n * b.d - b.n * a.d, a.d * b.d); }
+  function fMul(a, b) { return frac(a.n * b.n, a.d * b.d); }
+  function fDiv(a, b) { return frac(a.n * b.d, a.d * b.n); }
+  function fEq(a, b) { return a.n === b.n && a.d === b.d; }
+  function fStr(a) { return a.d === 1 ? String(a.n) : a.n + "/" + a.d; }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function permInversions(p) {
+    var pairs = [];
+    for (var i = 0; i < p.length; i++) {
+      for (var j = i + 1; j < p.length; j++) {
+        if (p[i] > p[j]) pairs.push("(" + p[i] + "," + p[j] + ")");
+      }
+    }
+    return pairs;
+  }
+
+  function detExact(M) {
+    var n = M.length;
+    var A = M.map(function (row) {
+      return row.map(function (v) { return frac(v, 1); });
+    });
+    var sign = 1;
+    var det = frac(1, 1);
+    for (var i = 0; i < n; i++) {
+      var pivot = i;
+      while (pivot < n && A[pivot][i].n === 0) pivot++;
+      if (pivot === n) return frac(0, 1);
+      if (pivot !== i) {
+        var tmp = A[i];
+        A[i] = A[pivot];
+        A[pivot] = tmp;
+        sign = -sign;
+      }
+      det = fMul(det, A[i][i]);
+      for (var r = i + 1; r < n; r++) {
+        if (A[r][i].n === 0) continue;
+        var factor = fDiv(A[r][i], A[i][i]);
+        for (var c = i; c < n; c++) {
+          A[r][c] = fSub(A[r][c], fMul(factor, A[i][c]));
+        }
+      }
+    }
+    return sign === 1 ? det : frac(-det.n, det.d);
+  }
+
+  function invExact(M) {
+    var n = M.length;
+    var A = [];
+    for (var i = 0; i < n; i++) {
+      var row = [];
+      for (var j = 0; j < n; j++) row.push(frac(M[i][j], 1));
+      for (var j2 = 0; j2 < n; j2++) row.push(frac(i === j2 ? 1 : 0, 1));
+      A.push(row);
+    }
+    for (var k = 0; k < n; k++) {
+      var pivot = k;
+      while (pivot < n && A[pivot][k].n === 0) pivot++;
+      if (pivot === n) return null;
+      if (pivot !== k) {
+        var tmp = A[k];
+        A[k] = A[pivot];
+        A[pivot] = tmp;
+      }
+      var pv = A[k][k];
+      for (var c = 0; c < 2 * n; c++) A[k][c] = fDiv(A[k][c], pv);
+      for (var r = 0; r < n; r++) {
+        if (r === k || A[r][k].n === 0) continue;
+        var factor = A[r][k];
+        for (var c2 = 0; c2 < 2 * n; c2++) {
+          A[r][c2] = fSub(A[r][c2], fMul(factor, A[k][c2]));
+        }
+      }
+    }
+    return A.map(function (row) { return row.slice(n); });
+  }
+
+  function minorMatrix(M, skipR, skipC) {
+    var res = [];
+    for (var r = 0; r < M.length; r++) {
+      if (r === skipR) continue;
+      var row = [];
+      for (var c = 0; c < M[r].length; c++) {
+        if (c === skipC) continue;
+        row.push(M[r][c]);
+      }
+      res.push(row);
+    }
+    return res;
+  }
+
+  function renderMatrixHTML(M) {
+    var cols = M[0].length;
+    var cells = "";
+    for (var r = 0; r < M.length; r++) {
+      for (var c = 0; c < cols; c++) {
+        cells += '<span class="matrix-cell">' + M[r][c] + '</span>';
+      }
+    }
+    return '<span class="matrix-wrap"><span class="matrix-bracket" style="grid-template-columns:repeat(' + cols + ', auto);">' + cells + '</span></span>';
+  }
+
+  function formatEqLine(coeffs, vars, rhs) {
+    var parts = [];
+    for (var i = 0; i < coeffs.length; i++) {
+      var c = coeffs[i];
+      if (c === 0) continue;
+      var v = vars[i];
+      if (parts.length === 0) {
+        if (c === 1) parts.push(v);
+        else if (c === -1) parts.push("−" + v);
+        else if (c < 0) parts.push("−" + Math.abs(c) + v);
+        else parts.push(c + v);
+      } else {
+        if (c === 1) parts.push(" + " + v);
+        else if (c === -1) parts.push(" − " + v);
+        else if (c > 0) parts.push(" + " + c + v);
+        else parts.push(" − " + Math.abs(c) + v);
+      }
+    }
+    var rhsStr = rhs < 0 ? "−" + Math.abs(rhs) : String(rhs);
+    return parts.join("") + " = " + rhsStr;
+  }
+
+  function renderSystemHTML(A, b, vars) {
+    var lines = "";
+    for (var i = 0; i < A.length; i++) {
+      lines += "<div>" + formatEqLine(A[i], vars, b[i]) + "</div>";
+    }
+    var braceCls = A.length === 2 ? "" : (A.length === 3 ? "tall" : "xtall");
+    return '<div class="eq-system"><span class="eq-brace ' + braceCls + '">{</span><div class="eq-lines">' + lines + '</div></div>';
+  }
+
+  function makeNumericChoices(correctFrac) {
+    var map = {};
+    var list = [];
+    function add(f) {
+      var s = fStr(f);
+      if (!map[s]) {
+        map[s] = true;
+        list.push(s);
+      }
+    }
+    add(correctFrac);
+    var cands = [];
+    if (correctFrac.d === 1) {
+      var n = correctFrac.n;
+      var offsets = Math.abs(n) > 50
+        ? [-n, n + 10, n - 10, n + 2, n - 2, n + 7, n - 7, n + 14]
+        : [-n, n + 1, n - 1, n + 2, n - 2, n + 3, n - 3, n + 4, n - 4, n * 2];
+      for (var i = 0; i < offsets.length; i++) cands.push(frac(offsets[i], 1));
+    } else {
+      var num = correctFrac.n;
+      var den = correctFrac.d;
+      cands.push(
+        frac(-num, den),
+        frac(den, num === 0 ? 1 : num),
+        frac(num + 1, den),
+        frac(num - 1, den),
+        frac(num, den + 1),
+        frac(num + den, den),
+        frac(num - den, den)
+      );
+    }
+    var shuffled = shuffle(cands);
+    for (var j = 0; j < shuffled.length && list.length < 4; j++) add(shuffled[j]);
+    var k = 1;
+    while (list.length < 4) {
+      add(frac(correctFrac.n + k, correctFrac.d));
+      k++;
+    }
+    return shuffle(list);
+  }
+
+  function buildQ1(sub, perm) {
+    var pairs = permInversions(perm);
+    var inv = pairs.length;
+    var isEven = inv % 2 === 0;
+    var ans = isEven ? "+" : "-";
+    var pairText = pairs.length ? pairs.join(", ") : "なし";
+    return {
+      section: 1,
+      sub: sub,
+      id: "1-(" + sub + ")",
+      category: "大問1：順列の符号",
+      type: "sign",
+      prompt: "次の順列の符号（偶順列ならば +、奇順列ならば −）を答えよ。",
+      mathHTML: '<div class="perm-display">(' + perm.join(" ") + ')</div>',
+      paperMathHTML: '<span class="perm-display">(' + perm.join(" ") + ')</span>',
+      paperAnsHeader: "解答",
+      paperAnsPrefix: "",
+      answer: ans,
+      answerDisplay: ans + "（" + (isEven ? "偶順列" : "奇順列") + "）",
+      choices: ["+（偶順列）", "-（奇順列）"],
+      paperChoices: ["+", "-"],
+      choiceValues: ["+", "-"],
+      inputHint: "「+」または「-」を入力してください（全角・偶/奇も可）",
+      method: "1. 順列 (" + perm.join(" ") + ") について、左にある数が右にある数より大きい組（転倒）を数える。\n"
+        + "2. 転倒となる組：" + pairText + "\n"
+        + "3. 転倒数の合計は " + inv + " 個。\n"
+        + "4. " + inv + " は" + (isEven ? "偶数" : "奇数") + "なので、符号は " + ans + "。",
+      explain: "順列の符号は (−1)^(転倒数) で定義されます。転倒数が偶数なら偶順列（+）、奇数なら奇順列（−）です。"
+    };
+  }
+
+  function buildQ2_2x2(sub, M) {
+    var det = detExact(M);
+    var a = M[0][0], b = M[0][1], c = M[1][0], d = M[1][1];
+    return {
+      section: 2,
+      sub: sub,
+      id: "2-(" + sub + ")",
+      category: "大問2：行列式",
+      type: "frac",
+      prompt: "次の2次正方行列の行列式の値を求めよ。",
+      mathHTML: renderMatrixHTML(M),
+      paperMathHTML: renderMatrixHTML(M),
+      paperAnsHeader: "解答",
+      paperAnsPrefix: "",
+      answer: det,
+      answerDisplay: fStr(det),
+      choices: makeNumericChoices(det),
+      inputHint: "整数で入力してください（例: 7, -3）",
+      method: "2次行列式の公式 ad − bc を用いる。\n(" + a + ")×(" + d + ") − (" + b + ")×(" + c + ") = " + (a * d) + " − (" + (b * c) + ") = " + det.n,
+      explain: "2×2行列の行列式は「主対角成分の積 − 副対角成分の積」です。負の数を引く際の符号に注意しましょう。"
+    };
+  }
+
+  function buildQ2_3x3(sub, M) {
+    var det = detExact(M);
+    var a = M[0][0], b = M[0][1], c = M[0][2];
+    var d = M[1][0], e = M[1][1], f = M[1][2];
+    var g = M[2][0], h = M[2][1], i = M[2][2];
+    var pSum = a * e * i + b * f * g + c * d * h;
+    var mSum = c * e * g + b * d * i + a * f * h;
+    return {
+      section: 2,
+      sub: sub,
+      id: "2-(" + sub + ")",
+      category: "大問2：行列式",
+      type: "frac",
+      prompt: "次の3次正方行列の行列式の値を求めよ。",
+      mathHTML: renderMatrixHTML(M),
+      paperMathHTML: renderMatrixHTML(M),
+      paperAnsHeader: "解答",
+      paperAnsPrefix: "",
+      answer: det,
+      answerDisplay: fStr(det),
+      choices: makeNumericChoices(det),
+      inputHint: "整数で入力してください",
+      method: "サラスの公式を用いる。\n右下斜めの積の和 = " + pSum + "\n左下斜めの積の和 = " + mSum + "\nよって行列式 = (" + pSum + ") − (" + mSum + ") = " + det.n,
+      explain: "3×3行列はサラスの公式で計算できます。0を含む行・列があれば余因子展開を使うとさらに楽になります。"
+    };
+  }
+
+  function buildQ2_Vander(sub, vars) {
+    var v1 = vars[0], v2 = vars[1], v3 = vars[2];
+    var M = [
+      ["1", v1, v1 + "<sup>2</sup>"],
+      ["1", v2, v2 + "<sup>2</sup>"],
+      ["1", v3, v3 + "<sup>2</sup>"]
+    ];
+    var ans = "(" + v2 + "-" + v1 + ")(" + v3 + "-" + v1 + ")(" + v3 + "-" + v2 + ")";
+    var alt = "(" + v1 + "-" + v2 + ")(" + v2 + "-" + v3 + ")(" + v3 + "-" + v1 + ")";
+    var choices = shuffle([
+      ans,
+      "(" + v1 + "-" + v2 + ")(" + v1 + "-" + v3 + ")(" + v2 + "-" + v3 + ")",
+      "(" + v2 + "+" + v1 + ")(" + v3 + "+" + v1 + ")(" + v3 + "+" + v2 + ")",
+      "(" + v2 + "-" + v1 + ")(" + v3 + "-" + v1 + ")(" + v2 + "-" + v3 + ")"
+    ]);
+    return {
+      section: 2,
+      sub: sub,
+      id: "2-(" + sub + ")",
+      category: "大問2：行列式（因数分解）",
+      type: "vander",
+      vars: vars,
+      prompt: "次の行列の行列式を求め、因数分解せよ。",
+      mathHTML: renderMatrixHTML(M),
+      paperMathHTML: renderMatrixHTML(M),
+      paperAnsHeader: "解答（因数分解）",
+      paperAnsPrefix: "",
+      singleColChoice: true,
+      answer: ans,
+      answerDisplay: ans + "  （別表現: " + alt + "）",
+      choices: choices,
+      inputHint: "例: " + ans + " または " + alt,
+      method: "1. 第2行・第3行からそれぞれ第1行を引き、第1列を (1, 0, 0) にする。\n"
+        + "2. 第1列で余因子展開し、各行から (" + v2 + "-" + v1 + "), (" + v3 + "-" + v1 + ") をくくり出す。\n"
+        + "3. 残った 2×2 行列式 = (" + v3 + "+" + v1 + ") − (" + v2 + "+" + v1 + ") = " + v3 + "-" + v2 + "。\n"
+        + "4. すべて掛けて " + ans + "。",
+      explain: "ファンデルモンドの行列式です。" + ans + " と " + alt + " は負号を2回反転させているため同値です。"
+    };
+  }
+
+  function buildQ2_4x4(sub, M) {
+    var det = detExact(M);
+    var bestRow = 0, maxZ = -1;
+    for (var r = 0; r < 4; r++) {
+      var z = 0;
+      for (var c = 0; c < 4; c++) if (M[r][c] === 0) z++;
+      if (z > maxZ) { maxZ = z; bestRow = r; }
+    }
+    var terms = [];
+    for (var col = 0; col < 4; col++) {
+      var val = M[bestRow][col];
+      if (val === 0) continue;
+      var sign = ((bestRow + col) % 2 === 0) ? "+" : "−";
+      var subDet = detExact(minorMatrix(M, bestRow, col)).n;
+      terms.push(sign + "(" + val + ")×(" + subDet + ")");
+    }
+    return {
+      section: 2,
+      sub: sub,
+      id: "2-(" + sub + ")",
+      category: "大問2：行列式",
+      type: "frac",
+      prompt: "次の4次正方行列の行列式の値を求めよ。",
+      mathHTML: renderMatrixHTML(M),
+      paperMathHTML: renderMatrixHTML(M),
+      paperAnsHeader: "解答",
+      paperAnsPrefix: "",
+      answer: det,
+      answerDisplay: fStr(det),
+      choices: makeNumericChoices(det),
+      inputHint: "整数で入力してください",
+      method: "0が多い第" + (bestRow + 1) + "行で余因子展開を行う。\n" + terms.join(" ") + "\n= " + det.n,
+      explain: "4×4以上の行列式は行基本変形で0を増やしてから余因子展開するのが基本です（サラスの公式は使えません）。"
+    };
+  }
+
+  function buildQ2_5x5(sub, M) {
+    var det = detExact(M);
+    var singleRow = -1;
+    for (var r = 0; r < 5; r++) {
+      var nz = 0;
+      for (var c = 0; c < 5; c++) if (M[r][c] !== 0) nz++;
+      if (nz === 1) { singleRow = r; break; }
+    }
+    var methodText = "";
+    if (singleRow !== -1) {
+      var col = 0;
+      for (var c2 = 0; c2 < 5; c2++) if (M[singleRow][c2] !== 0) col = c2;
+      var val = M[singleRow][col];
+      var sign = ((singleRow + col) % 2 === 0) ? "+" : "−";
+      var subDet = detExact(minorMatrix(M, singleRow, col)).n;
+      methodText = "1. 第" + (singleRow + 1) + "行は (" + (singleRow + 1) + "," + (col + 1) + ") 成分の " + val + " のみが非ゼロ。\n"
+        + "2. 第" + (singleRow + 1) + "行で余因子展開すると符号は " + sign + "。\n"
+        + "3. 残る4×4小行列の行列式は " + subDet + "。\n"
+        + "4. よって行列式 = " + sign + "(" + val + ") × (" + subDet + ") = " + det.n + "。";
+    } else {
+      methodText = "0の多い行・列で順に余因子展開を行い次数を下げると " + det.n + " となる。";
+    }
+    return {
+      section: 2,
+      sub: sub,
+      id: "2-(" + sub + ")",
+      category: "大問2：行列式",
+      type: "frac",
+      prompt: "次の5次正方行列の行列式の値を求めよ。",
+      mathHTML: renderMatrixHTML(M),
+      paperMathHTML: renderMatrixHTML(M),
+      paperAnsHeader: "解答",
+      paperAnsPrefix: "",
+      answer: det,
+      answerDisplay: fStr(det),
+      choices: makeNumericChoices(det),
+      inputHint: "整数で入力してください",
+      method: methodText,
+      explain: "5×5の行列式は、まず0が最も多く並んだ行・列を探して余因子展開し、一気に次数を下げるのが鉄則です。"
+    };
+  }
+
+  function buildQ3(sub, A, b, sol, vars, targetIdx) {
+    var targetVar = vars[targetIdx];
+    var ans = frac(sol[targetIdx], 1);
+    var detA = detExact(A).n;
+    var Ai = A.map(function (row, r) {
+      return row.map(function (v, c) { return c === targetIdx ? b[r] : v; });
+    });
+    var detAi = detExact(Ai).n;
+    var solSummary = vars.map(function (v, i) { return v + " = " + sol[i]; }).join(", ");
+    var sysHTML = renderSystemHTML(A, b, vars);
+    return {
+      section: 3,
+      sub: sub,
+      id: "3-(" + sub + ")",
+      category: "大問3：連立1次方程式",
+      type: "frac",
+      prompt: "次の連立方程式を解き、指定された未知数 " + targetVar + " の値を求めよ。",
+      mathHTML: sysHTML + '<div class="target-ask">求める未知数： ' + targetVar + ' = ?</div>',
+      paperMathHTML: sysHTML,
+      paperAnsHeader: "解答（" + targetVar + " = ）",
+      paperAnsPrefix: targetVar + " =",
+      answer: ans,
+      answerDisplay: targetVar + " = " + fStr(ans),
+      choices: makeNumericChoices(ans),
+      inputHint: "整数で入力してください（例: -4, 3）",
+      method: "【掃き出し法またはクラメルの公式】\n・係数行列の行列式 |A| = " + detA
+        + "\n・第" + (targetIdx + 1) + "列を右辺に置き換えた行列式 |A_" + targetVar + "| = " + detAi
+        + "\n・クラメルの公式より " + targetVar + " = " + detAi + " / " + detA + " = " + sol[targetIdx]
+        + "\n（全解：" + solSummary + "）",
+      explain: "2元・3元はクラメルの公式でも素早く解けます。4元は拡大係数行列の掃き出し法で解くのが確実です。"
+    };
+  }
+
+  function buildQ4(sub, M, rIdx, cIdx) {
+    var det = detExact(M);
+    var inv = invExact(M);
+    var ans = inv[rIdx][cIdx];
+    var minorDet = detExact(minorMatrix(M, cIdx, rIdx));
+    var cofSign = ((rIdx + cIdx) % 2 === 0) ? 1 : -1;
+    var cof = cofSign === 1 ? minorDet : frac(-minorDet.n, minorDet.d);
+    var extraHint = "逆行列の (i, j) 成分は余因子公式 (A⁻¹)_{i,j} = Δ_{j,i} / |A| を使うと1成分だけ直接求められます（添字の転置に注意）。";
+    if (M.length === 2) {
+      extraHint = "2×2行列の逆行列公式 A⁻¹ = (1/det A) [d, -b / -c, a] を使うと即座に求まります。";
+    } else if (M.length === 4 && M[1][0] === 0 && M[2][0] === 0 && M[3][0] === 0 && M[2][1] === 0 && M[3][1] === 0 && M[3][2] === 0) {
+      extraHint = "上三角行列の逆行列の対角成分は、元の行列の対角成分の逆数になります。";
+    } else if (M.length === 4 && M[2][0] === 0 && M[2][1] === 0 && M[3][0] === 0 && M[3][1] === 0) {
+      extraHint = "左下が零行列のブロック上三角行列なので、右下2×2ブロックの逆行列がそのまま全体の右下ブロックになります。";
+    }
+    var posLabel = "(" + (rIdx + 1) + ", " + (cIdx + 1) + ") 成分";
+    return {
+      section: 4,
+      sub: sub,
+      id: "4-(" + sub + ")",
+      category: "大問4：逆行列の成分",
+      type: "frac",
+      prompt: "次の行列の逆行列を求め、指定された " + posLabel + " を答えよ。",
+      mathHTML: renderMatrixHTML(M) + '<div class="target-ask">求める成分：逆行列の ' + posLabel + '</div>',
+      paperMathHTML: renderMatrixHTML(M),
+      paperAnsHeader: "解答：" + posLabel,
+      paperAnsPrefix: "",
+      answer: ans,
+      answerDisplay: fStr(ans),
+      choices: makeNumericChoices(ans),
+      inputHint: "整数または既約分数で入力してください（例: 3/2, -2）",
+      method: "1. 行列式を計算：|A| = " + fStr(det)
+        + "\n2. 余因子公式 (A⁻¹)_{" + (rIdx + 1) + "," + (cIdx + 1) + "} = Δ_{" + (cIdx + 1) + "," + (rIdx + 1) + "} / |A| を用いる。"
+        + "\n3. 小行列式 M_{" + (cIdx + 1) + "," + (rIdx + 1) + "} = " + fStr(minorDet) + "、余因子 Δ = " + fStr(cof) + "。"
+        + "\n4. よって " + posLabel + " = " + fStr(cof) + " / " + fStr(det) + " = " + fStr(ans) + "。",
+      explain: extraHint
+    };
+  }
+
+  function getOriginalQuestions() {
+    return [
+      buildQ1(1, [1, 2, 3]),
+      buildQ1(2, [1, 4, 2, 3]),
+      buildQ1(3, [5, 3, 1, 4, 2]),
+      buildQ1(4, [1, 2, 3, 4, 6, 5]),
+      buildQ1(5, [7, 1, 2, 3, 4, 5, 6]),
+      buildQ2_2x2(1, [[3, 2], [4, 5]]),
+      buildQ2_3x3(2, [[1, 4, -1], [2, 5, 0], [6, 7, 3]]),
+      buildQ2_Vander(3, ["a", "b", "c"]),
+      buildQ2_4x4(4, [[5, 3, 0, -3], [2, 1, 4, -2], [1, 2, 1, 0], [0, 3, 2, 1]]),
+      buildQ2_5x5(5, [[0, 6, 2, 4, 0], [5, -4, -1, 0, -2], [0, 7, 0, 0, 0], [0, 2, 0, -3, 1], [2, -6, 7, 0, -7]]),
+      buildQ3(1, [[1, 3], [3, 4]], [2, -4], [-4, 2], ["x", "y"], 0),
+      buildQ3(2, [[3, -2], [5, -3]], [1, 3], [3, 4], ["x", "y"], 1),
+      buildQ3(3, [[1, -1, 2], [2, 3, 1], [4, -4, 7]], [3, 11, 7], [-3, 4, 5], ["x", "y", "z"], 0),
+      buildQ3(4, [[2, 1, 3], [1, 2, 1], [3, 1, -2]], [15, 3, 4], [4, -2, 3], ["x", "y", "z"], 2),
+      buildQ3(5, [[1, 2, 3, 2], [3, 5, 4, 3], [2, -5, 1, 2], [5, -2, -3, -2]], [3, 8, -8, 9], [2, 1, 3, -5], ["x", "y", "z", "w"], 1),
+      buildQ4(1, [[2, 4], [1, 3]], 0, 0),
+      buildQ4(2, [[1, 3, 2], [2, 7, 6], [3, 6, 2]], 1, 1),
+      buildQ4(3, [[1, 2, 2], [2, 5, 3], [3, 7, 8]], 2, 2),
+      buildQ4(4, [[1, 1, 1, 1], [0, 1, 1, 1], [0, 0, 1, 1], [0, 0, 0, 1]], 3, 3),
+      buildQ4(5, [[1, 2, 1, 2], [3, 5, 4, 3], [0, 0, 3, 2], [0, 0, 2, 1]], 2, 2)
+    ];
+  }
+
+  function genRandomMatrixWithDet(n, minDet, maxDet, minVal, maxVal) {
+    for (var tries = 0; tries < 400; tries++) {
+      var M = [];
+      for (var r = 0; r < n; r++) {
+        var row = [];
+        for (var c = 0; c < n; c++) row.push(randInt(minVal, maxVal));
+        M.push(row);
+      }
+      var d = Math.abs(detExact(M).n);
+      if (d >= minDet && d <= maxDet) return M;
+    }
+    var id = [];
+    for (var r2 = 0; r2 < n; r2++) {
+      var row2 = [];
+      for (var c2 = 0; c2 < n; c2++) row2.push(r2 === c2 ? 1 : 0);
+      id.push(row2);
+    }
+    return id;
+  }
+
+  function genClean3x3() {
+    for (var tries = 0; tries < 50; tries++) {
+      var d0 = shuffle([1, 2, 3, -1, -2])[0];
+      var M = [[1, 0, 0], [0, 1, 0], [0, 0, d0]];
+      for (var k = 0; k < 5; k++) {
+        var r1 = randInt(0, 2);
+        var r2 = (r1 + randInt(1, 2)) % 3;
+        var mul = randInt(-2, 2);
+        if (mul === 0) continue;
+        for (var c = 0; c < 3; c++) M[r1][c] += mul * M[r2][c];
+      }
+      var ok = true;
+      for (var r = 0; r < 3; r++) for (var c2 = 0; c2 < 3; c2++) if (Math.abs(M[r][c2]) > 9) ok = false;
+      if (ok) return M;
+    }
+    return [[1, 3, 2], [2, 7, 6], [3, 6, 2]];
+  }
+
+  function genRandomSystem(n) {
+    var A;
+    if (n <= 3) {
+      A = genRandomMatrixWithDet(n, 1, 8, -3, 4);
+    } else {
+      A = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+      for (var k = 0; k < 6; k++) {
+        var r1 = randInt(0, 3);
+        var r2 = (r1 + randInt(1, 3)) % 4;
+        var mul = shuffle([-2, -1, 1, 2])[0];
+        for (var c = 0; c < 4; c++) A[r1][c] += mul * A[r2][c];
+      }
+    }
+    var sol = [];
+    for (var i = 0; i < n; i++) sol.push(randInt(-4, 5));
+    var b = A.map(function (row) {
+      var sum = 0;
+      for (var j = 0; j < n; j++) sum += row[j] * sol[j];
+      return sum;
+    });
+    return { A: A, b: b, sol: sol };
+  }
+
+  function getRandomQuestions() {
+    var qs = [];
+    for (var i = 0; i < 5; i++) {
+      var base = [];
+      for (var k = 1; k <= i + 3; k++) base.push(k);
+      qs.push(buildQ1(i + 1, shuffle(base)));
+    }
+    qs.push(buildQ2_2x2(1, genRandomMatrixWithDet(2, 1, 30, -5, 7)));
+    var m3 = genRandomMatrixWithDet(3, 1, 40, -3, 6);
+    m3[randInt(0, 2)][randInt(0, 2)] = 0;
+    qs.push(buildQ2_3x3(2, m3));
+    var varSets = [["a", "b", "c"], ["x", "y", "z"], ["p", "q", "r"], ["s", "t", "u"]];
+    qs.push(buildQ2_Vander(3, varSets[randInt(0, varSets.length - 1)]));
+    var m4 = genRandomMatrixWithDet(4, 1, 40, -2, 4);
+    m4[0][2] = 0; m4[2][3] = 0; m4[3][0] = 0;
+    qs.push(buildQ2_4x4(4, m4));
+
+    var m5 = [];
+    for (var r = 0; r < 5; r++) {
+      var row = [];
+      for (var c = 0; c < 5; c++) row.push(randInt(-4, 5));
+      m5.push(row);
+    }
+    var sRow = randInt(0, 4);
+    var sCol = randInt(0, 4);
+    for (var c2 = 0; c2 < 5; c2++) m5[sRow][c2] = 0;
+    m5[sRow][sCol] = shuffle([-5, -3, -2, 2, 3, 4, 5, 7])[0];
+    var r2 = (sRow + 1) % 5;
+    m5[r2][(sCol + 1) % 5] = 0;
+    m5[r2][(sCol + 2) % 5] = 0;
+    qs.push(buildQ2_5x5(5, m5));
+
+    var s1 = genRandomSystem(2); qs.push(buildQ3(1, s1.A, s1.b, s1.sol, ["x", "y"], 0));
+    var s2 = genRandomSystem(2); qs.push(buildQ3(2, s2.A, s2.b, s2.sol, ["x", "y"], 1));
+    var s3 = genRandomSystem(3); qs.push(buildQ3(3, s3.A, s3.b, s3.sol, ["x", "y", "z"], 0));
+    var s4 = genRandomSystem(3); qs.push(buildQ3(4, s4.A, s4.b, s4.sol, ["x", "y", "z"], 2));
+    var s5 = genRandomSystem(4); qs.push(buildQ3(5, s5.A, s5.b, s5.sol, ["x", "y", "z", "w"], 1));
+
+    qs.push(buildQ4(1, genRandomMatrixWithDet(2, 1, 4, -3, 5), randInt(0, 1), randInt(0, 1)));
+    qs.push(buildQ4(2, genClean3x3(), randInt(0, 2), randInt(0, 2)));
+    qs.push(buildQ4(3, genClean3x3(), randInt(0, 2), randInt(0, 2)));
+    var dVal = shuffle([-1, 1, 2])[0];
+    var m4u = [
+      [1, randInt(1, 2), randInt(0, 2), randInt(0, 2)],
+      [0, 1, randInt(1, 2), randInt(0, 2)],
+      [0, 0, 1, randInt(1, 2)],
+      [0, 0, 0, dVal]
+    ];
+    qs.push(buildQ4(4, m4u, 3, 3));
+    var b1 = genRandomMatrixWithDet(2, 1, 2, 1, 5);
+    var b2 = genRandomMatrixWithDet(2, 1, 2, 1, 5);
+    var m4b = [
+      [b1[0][0], b1[0][1], randInt(1, 3), randInt(1, 3)],
+      [b1[1][0], b1[1][1], randInt(1, 3), randInt(1, 3)],
+      [0, 0, b2[0][0], b2[0][1]],
+      [0, 0, b2[1][0], b2[1][1]]
+    ];
+    qs.push(buildQ4(5, m4b, randInt(2, 3), randInt(2, 3)));
+    return qs;
+  }
+
+  function normalizeStr(str) {
+    return String(str || "")
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .replace(/\uFF0B/g, "+")
+      .replace(/[\u2212\u30FC\u2015\u2010\u2013]/g, "-")
+      .replace(/\uFF0F/g, "/")
+      .replace(/\uFF0E/g, ".")
+      .replace(/\uFF08/g, "(")
+      .replace(/\uFF09/g, ")")
+      .replace(/\s+/g, "");
+  }
+
+  function checkAnswer(q, userRaw) {
+    if (userRaw === null || userRaw === undefined || String(userRaw).trim() === "") return false;
+    var s = normalizeStr(userRaw);
+
+    if (q.type === "sign") {
+      if (s === "+" || s === "偶" || s === "偶順列" || s === "+(偶順列)") return q.answer === "+";
+      if (s === "-" || s === "奇" || s === "奇順列" || s === "-(奇順列)") return q.answer === "-";
+      return false;
+    }
+
+    if (q.type === "frac") {
+      if (/^[+-]?\d+\/[+-]?\d+$/.test(s)) {
+        var parts = s.split("/");
+        var n = Number(parts[0]);
+        var d = Number(parts[1]);
+        if (d === 0) return false;
+        return fEq(frac(n, d), q.answer);
+      }
+      if (/^[+-]?\d+(\.\d+)?$/.test(s)) {
+        var val = parseFloat(s);
+        return Math.abs(val - (q.answer.n / q.answer.d)) < 1e-6;
+      }
+      return false;
+    }
+
+    if (q.type === "vander") {
+      if (s.indexOf("(") === -1 || s.indexOf(")") === -1) return false;
+      var v1 = q.vars[0], v2 = q.vars[1], v3 = q.vars[2];
+      var allowed = new RegExp("^[" + v1 + v2 + v3 + "()+\\-*]+$");
+      if (!allowed.test(s)) return false;
+      var expr = s.replace(/\)\(/g, ")*(").replace(/([a-z])\(/g, "$1*(").replace(/\)([a-z])/g, ")*$1");
+      try {
+        var fn = new Function(v1, v2, v3, "return " + expr + ";");
+        var tests = [[2, 5, 11], [1, -3, 4], [3, 7, -2]];
+        for (var i = 0; i < tests.length; i++) {
+          var a = tests[i][0], b = tests[i][1], c = tests[i][2];
+          if (Math.abs(fn(a, b, c) - (b - a) * (c - a) * (c - b)) > 1e-6) return false;
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  function escapeHTML(str) {
+    var amp = String.fromCharCode(38);
+    return String(str)
+      .replace(/&/g, amp + "amp;")
+      .replace(/</g, amp + "lt;")
+      .replace(/>/g, amp + "gt;")
+      .replace(/"/g, amp + "quot;");
+  }
+
+  var state = {
+    mode: "flashcard",
+    answerType: "choice",
+    randomNum: "off",
+    orderMode: "seq",
+    questions: [],
+    userAnswers: [],
+    locked: [],
+    currentIndex: 0,
+    timerId: null,
+    elapsedSec: 0,
+    autoAdvanceTimer: null,
+    isRetryMode: false
+  };
+
+  function clearAutoAdvance() {
+    if (state.autoAdvanceTimer !== null) {
+      clearTimeout(state.autoAdvanceTimer);
+      state.autoAdvanceTimer = null;
+    }
+  }
+
+  function scheduleAutoAdvance() {
+    clearAutoAdvance();
+    state.autoAdvanceTimer = setTimeout(function () {
+      state.autoAdvanceTimer = null;
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }, 600);
+  }
+
+  function el(id) { return document.getElementById(id); }
+
+  function stopTimer() {
+    if (state.timerId !== null) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function formatTime(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function startTimer() {
+    stopTimer();
+    state.elapsedSec = 0;
+    el("paper-timer").textContent = "00:00";
+    state.timerId = setInterval(function () {
+      state.elapsedSec++;
+      el("paper-timer").textContent = formatTime(state.elapsedSec);
+    }, 1000);
+  }
+
+  function updatePaperAnsweredCount() {
+    var cnt = 0;
+    for (var i = 0; i < state.userAnswers.length; i++) {
+      if (state.userAnswers[i] !== "") cnt++;
+    }
+    el("paper-answered-count").textContent = cnt + " / " + state.questions.length;
+  }
+
+  function renderExamPaper() {
+    var containers = {
+      1: el("paper-sec-1"),
+      2: el("paper-sec-2"),
+      3: el("paper-sec-3"),
+      4: el("paper-sec-4")
+    };
+    containers[1].innerHTML = "";
+    containers[2].innerHTML = "";
+    containers[3].innerHTML = "";
+    containers[4].innerHTML = "";
+
+    for (var i = 0; i < state.questions.length; i++) {
+      (function (idx) {
+        var q = state.questions[idx];
+        var item = document.createElement("div");
+        item.className = "paper-item";
+
+        var left = document.createElement("div");
+        left.className = "paper-q-left";
+        left.innerHTML = '<span class="paper-subnum">(' + q.sub + ')</span><div class="paper-math">' + q.paperMathHTML + '</div>';
+
+        var ansBox = document.createElement("div");
+        ansBox.className = "paper-ans-box";
+
+        var ansLabel = document.createElement("div");
+        ansLabel.className = "paper-ans-label";
+        ansLabel.textContent = q.paperAnsHeader;
+        ansBox.appendChild(ansLabel);
+
+        var ansBody = document.createElement("div");
+        ansBody.className = "paper-ans-body";
+
+        if (state.answerType === "input") {
+          if (q.paperAnsPrefix) {
+            var pref = document.createElement("span");
+            pref.className = "paper-ans-prefix";
+            pref.textContent = q.paperAnsPrefix;
+            ansBody.appendChild(pref);
+          }
+          var inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "paper-input";
+          inp.autocomplete = "off";
+          inp.placeholder = q.type === "sign" ? "+ / -" : (q.type === "vander" ? "(b-a)..." : "");
+          inp.value = state.userAnswers[idx] || "";
+          inp.addEventListener("input", function () {
+            state.userAnswers[idx] = inp.value.trim();
+            updatePaperAnsweredCount();
+          });
+          ansBody.appendChild(inp);
+        } else {
+          var chWrap = document.createElement("div");
+          chWrap.className = "paper-choices" + (q.singleColChoice ? " single-col" : "");
+          var labels = q.paperChoices || q.choices;
+          var vals = q.choiceValues || q.choices;
+          for (var cIdx = 0; cIdx < labels.length; cIdx++) {
+            (function (lbl, val) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "paper-choice-btn";
+              btn.textContent = lbl;
+              if (state.userAnswers[idx] === val) btn.classList.add("selected");
+              btn.addEventListener("click", function () {
+                state.userAnswers[idx] = val;
+                var siblings = chWrap.querySelectorAll(".paper-choice-btn");
+                for (var s = 0; s < siblings.length; s++) siblings[s].classList.remove("selected");
+                btn.classList.add("selected");
+                updatePaperAnsweredCount();
+              });
+              chWrap.appendChild(btn);
+            })(labels[cIdx], vals[cIdx]);
+          }
+          ansBody.appendChild(chWrap);
+        }
+
+        ansBox.appendChild(ansBody);
+        item.appendChild(left);
+        item.appendChild(ansBox);
+        containers[q.section].appendChild(item);
+      })(i);
+    }
+    var hasSec = { 1: false, 2: false, 3: false, 4: false };
+    for (var s = 1; s <= 4; s++) {
+      hasSec[s] = containers[s].children.length > 0;
+      el("paper-col-" + s).classList.toggle("hidden", !hasSec[s]);
+    }
+    el("exam-sheet-1").classList.toggle("hidden", !hasSec[1] && !hasSec[2]);
+    el("exam-sheet-2").classList.toggle("hidden", !hasSec[3] && !hasSec[4]);
+    updatePaperAnsweredCount();
+  }
+
+  function launchWithQuestions(qs, isRetry) {
+    clearAutoAdvance();
+    state.questions = qs;
+    state.userAnswers = new Array(qs.length).fill("");
+    state.locked = new Array(qs.length).fill(false);
+    state.currentIndex = 0;
+    state.isRetryMode = !!isRetry;
+
+    el("setup-screen").classList.add("hidden");
+    el("result-screen").classList.add("hidden");
+
+    var ansLabel = state.answerType === "choice" ? "4択" : "入力式";
+    var randLabel = state.randomNum === "on" ? "数字ランダム" : "模擬試験そのまま";
+    var retryTag = state.isRetryMode ? " / 誤答やり直し" : "";
+
+    if (state.mode === "exam") {
+      el("quiz-screen").classList.add("hidden");
+      el("exam-paper-screen").classList.remove("hidden");
+      el("main-container").classList.add("wide");
+      el("paper-mode-sub").textContent = ansLabel + " / " + randLabel + retryTag;
+      renderExamPaper();
+      startTimer();
+      window.scrollTo(0, 0);
+    } else {
+      stopTimer();
+      el("exam-paper-screen").classList.add("hidden");
+      el("quiz-screen").classList.remove("hidden");
+      el("main-container").classList.remove("wide");
+      el("mode-indicator").textContent = "一問一答 / " + ansLabel + " / " + randLabel + retryTag;
+      renderQuestion();
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function startQuiz() {
+    state.mode = document.querySelector('input[name="mode"]:checked').value;
+    state.answerType = document.querySelector('input[name="answerType"]:checked').value;
+    state.randomNum = document.querySelector('input[name="randomNum"]:checked').value;
+    state.orderMode = document.querySelector('input[name="orderMode"]:checked').value;
+
+    var qs = state.randomNum === "on" ? getRandomQuestions() : getOriginalQuestions();
+    if (state.mode === "flashcard" && state.orderMode === "rand") qs = shuffle(qs);
+    launchWithQuestions(qs, false);
+  }
+
+  function retryWrongQuestions() {
+    var wrongQs = [];
+    for (var i = 0; i < state.questions.length; i++) {
+      if (!checkAnswer(state.questions[i], state.userAnswers[i])) {
+        wrongQs.push(state.questions[i]);
+      }
+    }
+    if (wrongQs.length === 0) return;
+    if (state.mode === "flashcard" && state.orderMode === "rand") {
+      wrongQs = shuffle(wrongQs);
+    }
+    launchWithQuestions(wrongQs, true);
+  }
+
+  function backToTop() {
+    clearAutoAdvance();
+    stopTimer();
+    el("quiz-screen").classList.add("hidden");
+    el("exam-paper-screen").classList.add("hidden");
+    el("result-screen").classList.add("hidden");
+    el("setup-screen").classList.remove("hidden");
+    el("main-container").classList.remove("wide");
+  }
+
+  function showFlashFeedback(q, userAns) {
+    var ok = checkAnswer(q, userAns);
+    var fbBox = el("flash-feedback");
+    fbBox.classList.remove("hidden", "ok", "ng");
+    fbBox.classList.add(ok ? "ok" : "ng");
+    el("fb-head").textContent = ok
+      ? "⭕ 正解！（+5点）"
+      : "❌ 不正解…（あなたの解答：" + (userAns || "未回答") + "）";
+    el("fb-answer").textContent = q.answerDisplay;
+    el("fb-method").textContent = q.method;
+    el("fb-explain").textContent = q.explain;
+  }
+
+  function renderQuestion() {
+    var idx = state.currentIndex;
+    var q = state.questions[idx];
+    var total = state.questions.length;
+
+    el("q-category").textContent = q.category + "（" + q.id + "）";
+    el("q-counter").textContent = "第 " + (idx + 1) + " / " + total + " 問";
+    el("progress-fill").style.width = (((idx + 1) / total) * 100) + "%";
+    el("q-prompt").textContent = q.prompt;
+    el("q-math").innerHTML = q.mathHTML;
+
+    var choiceArea = el("choice-area");
+    var inputArea = el("input-area");
+    el("flash-feedback").classList.add("hidden");
+
+    var isLocked = state.locked[idx];
+
+    if (state.answerType === "choice") {
+      choiceArea.classList.remove("hidden");
+      inputArea.classList.add("hidden");
+      choiceArea.innerHTML = "";
+      for (var cIdx = 0; cIdx < q.choices.length; cIdx++) {
+        (function (label, val) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = label;
+          if (state.userAnswers[idx] === val) btn.classList.add("selected");
+          if (isLocked) {
+            btn.disabled = true;
+            if (checkAnswer(q, val)) btn.classList.add("correct");
+            else if (state.userAnswers[idx] === val) btn.classList.add("wrong");
+          }
+          btn.addEventListener("click", function () {
+            state.userAnswers[idx] = val;
+            state.locked[idx] = true;
+            renderQuestion();
+            scheduleAutoAdvance();
+          });
+          choiceArea.appendChild(btn);
+        })(q.choices[cIdx], q.choiceValues ? q.choiceValues[cIdx] : q.choices[cIdx]);
+      }
+    } else {
+      choiceArea.classList.add("hidden");
+      inputArea.classList.remove("hidden");
+      var inp = el("text-answer");
+      var subBtn = el("btn-submit-input");
+      inp.value = state.userAnswers[idx] || "";
+      inp.disabled = isLocked;
+      subBtn.disabled = isLocked;
+      el("input-hint").textContent = q.inputHint;
+      if (!isLocked) setTimeout(function () { inp.focus(); }, 50);
+    }
+
+    if (isLocked) showFlashFeedback(q, state.userAnswers[idx]);
+
+    el("btn-prev").disabled = idx === 0;
+    var isLast = idx === total - 1;
+    el("btn-next").classList.toggle("hidden", isLast);
+    el("btn-finish").classList.toggle("hidden", !isLast);
+  }
+
+  function submitInputAnswer() {
+    var idx = state.currentIndex;
+    var val = el("text-answer").value.trim();
+    if (!val) {
+      alert("解答を入力してください。");
+      return;
+    }
+    state.userAnswers[idx] = val;
+    state.locked[idx] = true;
+    renderQuestion();
+    scheduleAutoAdvance();
+  }
+
+  function renderReview(filter) {
+    el("tab-wrong").classList.toggle("active", filter === "wrong");
+    el("tab-all").classList.toggle("active", filter === "all");
+
+    var list = el("review-list");
+    list.innerHTML = "";
+    var shown = 0;
+
+    for (var i = 0; i < state.questions.length; i++) {
+      var q = state.questions[i];
+      var userAns = state.userAnswers[i];
+      var ok = checkAnswer(q, userAns);
+      if (filter === "wrong" && ok) continue;
+      shown++;
+
+      var card = document.createElement("div");
+      card.className = "review-card " + (ok ? "is-right" : "is-wrong");
+      card.innerHTML =
+        '<div class="review-meta">' +
+          '<div><span class="badge">' + escapeHTML(q.category) + '（' + escapeHTML(q.id) + '）</span>' +
+          '<strong style="margin-left:8px;">第 ' + (i + 1) + ' 問</strong></div>' +
+          '<span class="badge ' + (ok ? "badge-ok" : "badge-ng") + '">' + (ok ? "⭕ 正解 (+5点)" : "❌ 不正解 (0点)") + '</span>' +
+        '</div>' +
+        '<div style="font-weight:700;margin-bottom:8px;">' + escapeHTML(q.prompt) + '</div>' +
+        '<div class="math-box" style="margin:8px 0 12px;">' + q.mathHTML + '</div>' +
+        '<div class="ans-compare">' +
+          '<div><strong>あなたの解答：</strong> ' + (userAns ? escapeHTML(userAns) : '<span style="color:var(--muted)">未回答</span>') + '</div>' +
+          '<div><strong>正解：</strong> <span style="color:var(--primary);font-weight:700;">' + escapeHTML(q.answerDisplay) + '</span></div>' +
+        '</div>' +
+        '<div class="detail-block"><h4>【解き方】</h4><pre>' + escapeHTML(q.method) + '</pre></div>' +
+        '<div class="detail-block"><h4>【解答】</h4><pre>' + escapeHTML(q.answerDisplay) + '</pre></div>' +
+        '<div class="detail-block"><h4>【解説】</h4><pre>' + escapeHTML(q.explain) + '</pre></div>';
+      list.appendChild(card);
+    }
+
+    if (shown === 0) {
+      list.innerHTML = '<div style="text-align:center;padding:28px;color:var(--success);font-weight:700;">間違えた問題はありません！全問正解おめでとうございます！</div>';
+    }
+  }
+
+  function showResults() {
+    clearAutoAdvance();
+    stopTimer();
+    el("quiz-screen").classList.add("hidden");
+    el("exam-paper-screen").classList.add("hidden");
+    el("result-screen").classList.remove("hidden");
+    el("main-container").classList.remove("wide");
+
+    var total = state.questions.length;
+    var correctCount = 0;
+    for (var i = 0; i < total; i++) {
+      if (checkAnswer(state.questions[i], state.userAnswers[i])) correctCount++;
+    }
+    var score = total === 20 ? correctCount * 5 : Math.round((correctCount / total) * 100);
+    var wrongCount = total - correctCount;
+    var isPass = score >= 60;
+
+    var stLine = "";
+    if (state.mode === "exam") {
+      var y = el("st-year").value.trim();
+      var c = el("st-class").value.trim();
+      var n = el("st-num").value.trim();
+      var nm = el("st-name").value.trim();
+      var parts = [];
+      if (y) parts.push(y + "年");
+      if (c) parts.push(c + "組");
+      if (n) parts.push(n + "番");
+      if (nm) parts.push("氏名：" + nm);
+      parts.push("解答時間：" + formatTime(state.elapsedSec));
+      stLine = parts.join("　");
+    }
+    el("score-student-line").textContent = stLine;
+
+    var banner = el("score-banner");
+    banner.className = "score-banner " + (isPass ? "pass" : "fail");
+    el("score-text").textContent = score + " 点 / 100 点";
+    el("score-sub").textContent = "正解数：" + correctCount + " / " + state.questions.length + " 問（誤答・未回答：" + wrongCount + " 問）";
+    el("verdict-tag").textContent = isPass ? "合格（60点以上）" : "赤点（60点未満・不合格）";
+    el("wrong-count").textContent = String(wrongCount);
+    el("all-count").textContent = String(total);
+    el("retry-wrong-count").textContent = String(wrongCount);
+    el("btn-retry-wrong").classList.toggle("hidden", wrongCount === 0);
+
+    renderReview(wrongCount > 0 ? "wrong" : "all");
+    window.scrollTo(0, 0);
+  }
+
+  function submitExamPaper() {
+    var unanswered = 0;
+    for (var i = 0; i < state.userAnswers.length; i++) {
+      if (state.userAnswers[i] === "") unanswered++;
+    }
+    if (unanswered > 0 && !confirm("未回答の問題が " + unanswered + " 問あります。このまま答案を提出して採点しますか？")) {
+      return;
+    }
+    showResults();
+  }
+
+  el("btn-start").addEventListener("click", startQuiz);
+  el("btn-restart").addEventListener("click", startQuiz);
+  el("btn-retry-wrong").addEventListener("click", retryWrongQuestions);
+  el("btn-result-top").addEventListener("click", backToTop);
+  el("btn-back-top").addEventListener("click", function () {
+    if (confirm("現在の進行状況はリセットされます。設定画面に戻りますか？")) backToTop();
+  });
+  el("btn-paper-back").addEventListener("click", function () {
+    if (confirm("現在の解答内容はリセットされます。設定画面に戻りますか？")) backToTop();
+  });
+  el("btn-paper-print").addEventListener("click", function () { window.print(); });
+  el("btn-paper-submit").addEventListener("click", submitExamPaper);
+  el("btn-paper-submit-bottom").addEventListener("click", submitExamPaper);
+
+  el("btn-submit-input").addEventListener("click", submitInputAnswer);
+  el("text-answer").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !el("btn-submit-input").disabled) submitInputAnswer();
+  });
+  el("btn-prev").addEventListener("click", function () {
+    clearAutoAdvance();
+    if (state.currentIndex > 0) {
+      state.currentIndex--;
+      renderQuestion();
+    }
+  });
+  el("btn-next").addEventListener("click", function () {
+    clearAutoAdvance();
+    if (state.currentIndex < state.questions.length - 1) {
+      state.currentIndex++;
+      renderQuestion();
+    }
+  });
+  el("btn-finish").addEventListener("click", showResults);
+  el("tab-wrong").addEventListener("click", function () { renderReview("wrong"); });
+  el("tab-all").addEventListener("click", function () { renderReview("all"); });
+
+  var modeRadios = document.querySelectorAll('input[name="mode"]');
+  for (var i = 0; i < modeRadios.length; i++) {
+    modeRadios[i].addEventListener("change", function () {
+      var isFlash = el("mode-flash").checked;
+      el("order-setting-group").classList.toggle("hidden", !isFlash);
+    });
+  }
+})();
+</script>
+</body>
+</html>
