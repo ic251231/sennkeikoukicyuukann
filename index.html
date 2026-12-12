@@ -127,7 +127,7 @@
   .detail-block pre { margin: 0; white-space: pre-wrap; font-family: inherit; line-height: 1.65; }
   .detail-block pre.mono-steps {
     font-family: "Consolas", "BIZ UDGothic", "MS Gothic", monospace;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     line-height: 1.6;
     background: #f8fafc;
     padding: 10px 12px;
@@ -220,7 +220,7 @@
 
 <header class="app-header">
   <h1>2026年度 線形代数 後期中間模擬試験 クイズ</h1>
-  <p>全20問（5点×20＝100点満点 ／ 赤点：60点未満）</p>
+  <p>授業スライド・練習問題プリント1〜6準拠 ／ 全20問（赤点：60点未満）</p>
 </header>
 
 <div id="main-container" class="container">
@@ -338,7 +338,7 @@
         <div class="feedback-head" id="fb-head"></div>
         <div class="detail-block"><h4>【解答】</h4><pre id="fb-answer"></pre></div>
         <div class="detail-block"><h4>【解き方（計算手順）】</h4><pre id="fb-method" class="mono-steps"></pre></div>
-        <div class="detail-block"><h4>【解説・ポイント】</h4><pre id="fb-explain"></pre></div>
+        <div class="detail-block"><h4>【授業スライド・プリント対応解説】</h4><pre id="fb-explain"></pre></div>
       </div>
       <div class="nav-actions">
         <button id="btn-prev" type="button" class="btn btn-secondary">← 前の問題</button>
@@ -467,15 +467,13 @@
     return a;
   }
 
-  // ===== 等幅テキスト行列フォーマッタ =====
   function padL(s, w) {
     s = String(s);
     while (s.length < w) s = " " + s;
     return s;
   }
   function formatMatText(A, splitCol, isDetBar) {
-    var rows = A.length, cols = A[0].length;
-    var strs = [];
+    var rows = A.length, cols = A[0].length, strs = [];
     for (var r = 0; r < rows; r++) {
       var row = [];
       for (var c = 0; c < cols; c++) {
@@ -490,8 +488,7 @@
       for (var r2 = 0; r2 < rows; r2++) if (strs[r2][c2].length > w) w = strs[r2][c2].length;
       widths.push(w);
     }
-    var L = isDetBar ? "| " : "[ ";
-    var R = isDetBar ? " |" : " ]";
+    var L = isDetBar ? "| " : "( ", R = isDetBar ? " |" : " )";
     var lines = [];
     for (var r3 = 0; r3 < rows; r3++) {
       var parts = [];
@@ -504,52 +501,15 @@
     return lines.join("\n");
   }
 
-  // ===== 行列式（手順付きガウス消去） =====
-  function detWithSteps(M) {
-    var n = M.length;
-    var A = M.map(function (row) { return row.map(function (v) { return frac(v, 1); }); });
-    var steps = ["【元の行列】\n" + formatMatText(A, null, true)];
-    var sign = 1;
-    var stepNo = 1;
-    for (var i = 0; i < n; i++) {
-      var best = -1;
-      for (var r = i; r < n; r++) {
-        if (A[r][i].n !== 0) {
-          if (best === -1) best = r;
-          else if (fAbs(A[r][i]) === 1 && fAbs(A[best][i]) !== 1) best = r;
-        }
-      }
-      if (best === -1) {
-        steps.push("対角成分が 0 になるため、行列式 = 0");
-        return { det: frac(0, 1), text: steps.join("\n\n") };
-      }
-      if (best !== i) {
-        var tmp = A[i]; A[i] = A[best]; A[best] = tmp;
-        sign = -sign;
-        steps.push("【手順" + stepNo + "】第" + (i + 1) + "行と第" + (best + 1) + "行を入れ替える（符号に -1 を掛ける）\n" + formatMatText(A, null, true));
-        stepNo++;
-      }
-      var ops = [];
-      for (var r2 = i + 1; r2 < n; r2++) {
-        if (A[r2][i].n === 0) continue;
-        var f = fDiv(A[r2][i], A[i][i]);
-        ops.push("第" + (r2 + 1) + "行 − (" + fStr(f) + ")×第" + (i + 1) + "行");
-        for (var c = i; c < n; c++) A[r2][c] = fSub(A[r2][c], fMul(f, A[i][c]));
-      }
-      if (ops.length > 0) {
-        steps.push("【手順" + stepNo + "】" + ops.join("，") + "\n" + formatMatText(A, null, true));
-        stepNo++;
-      }
-    }
-    var det = frac(sign, 1);
-    var diagStrs = [];
-    for (var d = 0; d < n; d++) {
-      det = fMul(det, A[d][d]);
-      diagStrs.push("(" + fStr(A[d][d]) + ")");
-    }
-    var signPrefix = sign === 1 ? "" : "(-1) × ";
-    steps.push("【手順" + stepNo + "】上三角行列になったので対角成分を掛ける\n" + signPrefix + diagStrs.join(" × ") + " = " + fStr(det));
-    return { det: det, text: steps.join("\n\n") };
+  // プリント6の解答例スタイルの行操作文言
+  function describeRowOp(targetRow, srcRow, factor) {
+    var tr = (targetRow + 1) + "行目";
+    var sr = (srcRow + 1) + "行目";
+    if (fEq(factor, frac(1, 1))) return tr + "から" + sr + "を引く";
+    if (fEq(factor, frac(-1, 1))) return tr + "に" + sr + "を足す";
+    if (factor.n > 0) return tr + "から" + sr + "の" + fStr(factor) + "倍を引く";
+    var pos = frac(-factor.n, factor.d);
+    return tr + "に" + sr + "の" + fStr(pos) + "倍を足す";
   }
 
   function detExact(M) {
@@ -571,18 +531,63 @@
     return sign === 1 ? det : frac(-det.n, det.d);
   }
 
-  // ===== 連立方程式（拡大係数行列の掃き出し法ステップ生成） =====
+  // 授業スライド 定理22・定理24・定理25 による行列式計算手順
+  function detWithSteps(M) {
+    var n = M.length;
+    var A = M.map(function (row) { return row.map(function (v) { return frac(v, 1); }); });
+    var steps = ["【元の行列式】\n" + formatMatText(A, null, true)];
+    var sign = 1, stepNo = 1;
+    for (var i = 0; i < n; i++) {
+      var best = -1;
+      for (var r = i; r < n; r++) {
+        if (A[r][i].n !== 0) {
+          if (best === -1) best = r;
+          else if (fAbs(A[r][i]) === 1 && fAbs(A[best][i]) !== 1) best = r;
+        }
+      }
+      if (best === -1) {
+        steps.push("対角成分が 0 になるため |A| = 0");
+        return { det: frac(0, 1), text: steps.join("\n\n") };
+      }
+      if (best !== i) {
+        var tmp = A[i]; A[i] = A[best]; A[best] = tmp;
+        sign = -sign;
+        steps.push("【手順" + stepNo + "】" + (i + 1) + "行目と" + (best + 1) + "行目を入れ換える（定理22：符号を −1 倍）\n→ " + (sign === -1 ? "−\n" : "") + formatMatText(A, null, true));
+        stepNo++;
+      }
+      var ops = [];
+      for (var r2 = i + 1; r2 < n; r2++) {
+        if (A[r2][i].n === 0) continue;
+        var f = fDiv(A[r2][i], A[i][i]);
+        ops.push(describeRowOp(r2, i, f));
+        for (var c = i; c < n; c++) A[r2][c] = fSub(A[r2][c], fMul(f, A[i][c]));
+      }
+      if (ops.length > 0) {
+        steps.push("【手順" + stepNo + "】" + ops.join("、") + "（定理24）\n→\n" + formatMatText(A, null, true));
+        stepNo++;
+      }
+    }
+    var det = frac(sign, 1), diagStrs = [];
+    for (var d = 0; d < n; d++) {
+      det = fMul(det, A[d][d]);
+      diagStrs.push("(" + fStr(A[d][d]) + ")");
+    }
+    var signPrefix = sign === 1 ? "" : "(−1) × ";
+    steps.push("【手順" + stepNo + "】上三角行列になったので定理25を繰り返し適用（対角成分の積）\n|A| = " + signPrefix + diagStrs.join(" × ") + " = " + fStr(det));
+    return { det: det, text: steps.join("\n\n") };
+  }
+
+  // 授業スライド 拡大係数行列 [A|b] の簡約化（掃き出し法）
   function solveWithSteps(A, b, vars) {
-    var n = A.length;
-    var M = [];
+    var n = A.length, M = [];
     for (var i = 0; i < n; i++) {
       var row = [];
       for (var j = 0; j < n; j++) row.push(frac(A[i][j], 1));
       row.push(frac(b[i], 1));
       M.push(row);
     }
-    var steps = ["【手順1】拡大係数行列 [A | b] を作る\n" + formatMatText(M, n, false)];
-    var stepNo = 2;
+    var steps = ["【掃き出し法：拡大係数行列 [A | b] の簡約化】\n" + formatMatText(M, n, false)];
+    var stepNo = 1;
     for (var col = 0; col < n; col++) {
       var best = -1;
       for (var r = col; r < n; r++) {
@@ -593,56 +598,79 @@
       }
       if (best !== col) {
         var tmp = M[col]; M[col] = M[best]; M[best] = tmp;
-        steps.push("【手順" + stepNo + "】第" + (col + 1) + "行と第" + (best + 1) + "行を入れ替える\n" + formatMatText(M, n, false));
+        steps.push("【手順" + stepNo + "】" + (col + 1) + "行目と" + (best + 1) + "行目を入れ換える\n→\n" + formatMatText(M, n, false));
         stepNo++;
       }
       if (!fEq(M[col][col], frac(1, 1))) {
-        var pv = M[col][col];
+        var pv = M[col][col], invPv = fDiv(frac(1, 1), pv);
         for (var c = col; c <= n; c++) M[col][c] = fDiv(M[col][c], pv);
-        steps.push("【手順" + stepNo + "】第" + (col + 1) + "行を (" + fStr(pv) + ") で割り、先頭を 1 にする\n" + formatMatText(M, n, false));
+        steps.push("【手順" + stepNo + "】" + (col + 1) + "行目を (" + fStr(invPv) + ") 倍して主成分を 1 にする\n→\n" + formatMatText(M, n, false));
         stepNo++;
       }
       var ops = [];
       for (var r2 = 0; r2 < n; r2++) {
         if (r2 === col || M[r2][col].n === 0) continue;
         var f = M[r2][col];
-        ops.push("第" + (r2 + 1) + "行 − (" + fStr(f) + ")×第" + (col + 1) + "行");
+        ops.push(describeRowOp(r2, col, f));
         for (var c2 = col; c2 <= n; c2++) M[r2][c2] = fSub(M[r2][c2], fMul(f, M[col][c2]));
       }
       if (ops.length > 0) {
-        steps.push("【手順" + stepNo + "】第" + (col + 1) + "列の他を 0 にする（" + ops.join("，") + "）\n" + formatMatText(M, n, false));
+        steps.push("【手順" + stepNo + "】" + ops.join("、") + "\n→\n" + formatMatText(M, n, false));
         stepNo++;
       }
     }
     var solLines = [];
     for (var k = 0; k < n; k++) solLines.push(vars[k] + " = " + fStr(M[k][n]));
-    steps.push("【手順" + stepNo + "】右端の列から解を読み取る\n" + solLines.join(",  "));
+    steps.push("簡約化が完了し [E | x] の形になったので、右端の列より\n" + solLines.join(",  "));
     return steps.join("\n\n");
   }
 
-  function invExact(M) {
-    var n = M.length;
-    var A = [];
+  // プリント6の解答例と同じ [A | E] → [E | A⁻¹] の掃き出し法ステップ生成
+  function invWithSteps(M) {
+    var n = M.length, A = [];
     for (var i = 0; i < n; i++) {
       var row = [];
       for (var j = 0; j < n; j++) row.push(frac(M[i][j], 1));
       for (var j2 = 0; j2 < n; j2++) row.push(frac(i === j2 ? 1 : 0, 1));
       A.push(row);
     }
-    for (var k = 0; k < n; k++) {
-      var p = k;
-      while (p < n && A[p][k].n === 0) p++;
-      if (p === n) return null;
-      if (p !== k) { var t = A[k]; A[k] = A[p]; A[p] = t; }
-      var pv = A[k][k];
-      for (var c = 0; c < 2 * n; c++) A[k][c] = fDiv(A[k][c], pv);
-      for (var r = 0; r < n; r++) {
-        if (r === k || A[r][k].n === 0) continue;
-        var f = A[r][k];
-        for (var c2 = 0; c2 < 2 * n; c2++) A[r][c2] = fSub(A[r][c2], fMul(f, A[k][c2]));
+    var steps = ["【掃き出し法：[A | E] → [E | A⁻¹]（練習問題6の解答形式）】\n" + formatMatText(A, n, false)];
+    var stepNo = 1;
+    for (var col = 0; col < n; col++) {
+      var best = -1;
+      for (var r = col; r < n; r++) {
+        if (A[r][col].n !== 0) {
+          if (best === -1) best = r;
+          else if (fAbs(A[r][col]) === 1 && fAbs(A[best][col]) !== 1) best = r;
+        }
+      }
+      if (best === -1) return null;
+      if (best !== col) {
+        var tmp = A[col]; A[col] = A[best]; A[best] = tmp;
+        steps.push("【手順" + stepNo + "】" + (col + 1) + "行目と" + (best + 1) + "行目を入れ換える\n→\n" + formatMatText(A, n, false));
+        stepNo++;
+      }
+      if (!fEq(A[col][col], frac(1, 1))) {
+        var pv = A[col][col], invPv = fDiv(frac(1, 1), pv);
+        for (var c = 0; c < 2 * n; c++) A[col][c] = fDiv(A[col][c], pv);
+        steps.push("【手順" + stepNo + "】" + (col + 1) + "行目を (" + fStr(invPv) + ") 倍する\n→\n" + formatMatText(A, n, false));
+        stepNo++;
+      }
+      var ops = [];
+      for (var r2 = 0; r2 < n; r2++) {
+        if (r2 === col || A[r2][col].n === 0) continue;
+        var f = A[r2][col];
+        ops.push(describeRowOp(r2, col, f));
+        for (var c2 = 0; c2 < 2 * n; c2++) A[r2][c2] = fSub(A[r2][c2], fMul(f, A[col][c2]));
+      }
+      if (ops.length > 0) {
+        steps.push("【手順" + stepNo + "】" + ops.join("、") + "\n→\n" + formatMatText(A, n, false));
+        stepNo++;
       }
     }
-    return A.map(function (row) { return row.slice(n); });
+    var invMat = A.map(function (row) { return row.slice(n); });
+    steps.push("したがって逆行列 A⁻¹ は右半分より\n" + formatMatText(invMat, null, false));
+    return { inv: invMat, text: steps.join("\n\n") };
   }
 
   function minorMatrix(M, skipR, skipC) {
@@ -663,22 +691,17 @@
     var p1 = a * e * i, p2 = b * f * g, p3 = c * d * h;
     var m1 = c * e * g, m2 = b * d * i, m3 = a * f * h;
     var pSum = p1 + p2 + p3, mSum = m1 + m2 + m3;
-    return "【サラスの公式で計算】\n"
-      + formatMatText(M, null, true) + "\n\n"
-      + "・右下斜めの積（＋）:\n"
-      + "  (" + a + ")×(" + e + ")×(" + i + ") = " + p1 + "\n"
-      + "  (" + b + ")×(" + f + ")×(" + g + ") = " + p2 + "\n"
-      + "  (" + c + ")×(" + d + ")×(" + h + ") = " + p3 + "\n"
-      + "  合計 = " + p1 + " + (" + p2 + ") + (" + p3 + ") = " + pSum + "\n\n"
-      + "・左下斜めの積（−）:\n"
-      + "  (" + c + ")×(" + e + ")×(" + g + ") = " + m1 + "\n"
-      + "  (" + b + ")×(" + d + ")×(" + i + ") = " + m2 + "\n"
-      + "  (" + a + ")×(" + f + ")×(" + h + ") = " + m3 + "\n"
-      + "  合計 = " + m1 + " + (" + m2 + ") + (" + m3 + ") = " + mSum + "\n\n"
-      + "・行列式 = (" + pSum + ") − (" + mSum + ") = " + (pSum - mSum);
+    return formatMatText(M, null, true) + "\n\n"
+      + "【3次行列式（サラスの公式）】\n"
+      + "・右下斜めの積の和（＋）：\n"
+      + "  (" + a + ")(" + e + ")(" + i + ") + (" + b + ")(" + f + ")(" + g + ") + (" + c + ")(" + d + ")(" + h + ")\n"
+      + "  = " + p1 + " + (" + p2 + ") + (" + p3 + ") = " + pSum + "\n"
+      + "・左下斜めの積の和（−）：\n"
+      + "  (" + c + ")(" + e + ")(" + g + ") + (" + b + ")(" + d + ")(" + i + ") + (" + a + ")(" + f + ")(" + h + ")\n"
+      + "  = " + m1 + " + (" + m2 + ") + (" + m3 + ") = " + mSum + "\n"
+      + "・行列式 |A| = (" + pSum + ") − (" + mSum + ") = " + (pSum - mSum);
   }
 
-  // ===== HTML描画ヘルパー =====
   function renderMatrixHTML(M) {
     var cols = M[0].length, cells = "";
     for (var r = 0; r < M.length; r++) {
@@ -735,21 +758,28 @@
     return shuffle(list);
   }
 
-  // ===== 問題ビルダー（詳細な手順付き） =====
+  // ===== 大問1：授業スライド 定義8・定義9（互換の数 l）準拠 =====
   function buildQ1(sub, perm) {
-    var totalInv = 0;
-    var lines = ["順列: (" + perm.join(" ") + ")", "各数字について「自分より右にあり、かつ自分より小さい数」を数える："];
-    for (var i = 0; i < perm.length; i++) {
-      var smaller = [];
-      for (var j = i + 1; j < perm.length; j++) if (perm[i] > perm[j]) smaller.push(perm[j]);
-      totalInv += smaller.length;
-      lines.push("  " + perm[i] + " の右にある " + perm[i] + " 未満の数: " + (smaller.length ? smaller.join(", ") : "なし") + "  → " + smaller.length + " 個");
+    var n = perm.length, cur = [];
+    for (var k = 1; k <= n; k++) cur.push(k);
+    var swaps = [];
+    var lines = ["基準の順列 (" + cur.join(" ") + ") から、2数の入れ換え（互換）で (" + perm.join(" ") + ") を作る："];
+    for (var i = 0; i < n; i++) {
+      if (cur[i] !== perm[i]) {
+        var j = cur.indexOf(perm[i]);
+        var a = cur[i], b = cur[j];
+        cur[i] = b; cur[j] = a;
+        swaps.push("(" + a + ", " + b + ")");
+        lines.push("  互換 " + swaps.length + "：" + swaps[swaps.length - 1] + " を入れ換え → (" + cur.join(" ") + ")");
+      }
     }
-    var isEven = totalInv % 2 === 0;
+    if (swaps.length === 0) lines.push("  入れ換え不要（互換の回数 l = 0）");
+    var l = swaps.length;
+    var isEven = l % 2 === 0;
     var ans = isEven ? "+" : "-";
     lines.push("");
-    lines.push("転倒数の合計 = " + totalInv + "（" + (isEven ? "偶数" : "奇数") + "）");
-    lines.push("符号 = (-1)^" + totalInv + " = " + ans + "（" + (isEven ? "偶順列" : "奇順列") + "）");
+    lines.push("互換の数 l = " + l + "（" + (isEven ? "偶数" : "奇数") + "）");
+    lines.push("定義9より符号 ε(σ) = (−1)^" + l + " = " + ans + "（" + (isEven ? "偶順列" : "奇順列") + "）");
     return {
       section: 1, sub: sub, id: "1-(" + sub + ")", category: "大問1：順列の符号", type: "sign",
       prompt: "次の順列の符号（偶順列ならば +、奇順列ならば −）を答えよ。",
@@ -760,18 +790,18 @@
       choices: ["+（偶順列）", "-（奇順列）"], paperChoices: ["+", "-"], choiceValues: ["+", "-"],
       inputHint: "「+」または「-」を入力してください（全角・偶/奇も可）",
       method: lines.join("\n"),
-      explain: "左から順に「自分より右側にある小さい数字の個数」を足し合わせたものが転倒数です。転倒数が偶数なら偶順列（＋）、奇数なら奇順列（−）になります。"
+      explain: "【授業スライド 定理18・定義8・定義9】順列 (1, 2, ..., n) から目標の順列へ移るのに必要な互換の回数 l の偶奇は常に一定です。l が偶数なら偶順列（符号 +）、奇数なら奇順列（符号 −）と定義されます。"
     };
   }
 
+  // ===== 大問2：行列式 =====
   function buildQ2_2x2(sub, M) {
     var det = detExact(M);
     var a = M[0][0], b = M[0][1], c = M[1][0], d = M[1][1];
     var method = formatMatText(M, null, true) + "\n\n"
-      + "2次行列式の公式 |a b / c d| = a×d − b×c に代入する：\n"
+      + "2次行列式の定義 |A| = a₁₁a₂₂ − a₁₂a₂₁ より：\n"
       + "  = (" + a + ") × (" + d + ") − (" + b + ") × (" + c + ")\n"
-      + "  = " + (a * d) + " − (" + (b * c) + ")\n"
-      + "  = " + det.n;
+      + "  = " + (a * d) + " − (" + (b * c) + ") = " + det.n;
     return {
       section: 2, sub: sub, id: "2-(" + sub + ")", category: "大問2：行列式", type: "frac",
       prompt: "次の2次正方行列の行列式の値を求めよ。",
@@ -780,7 +810,7 @@
       answer: det, answerDisplay: fStr(det), choices: makeNumericChoices(det),
       inputHint: "整数で入力してください（例: 7, -3）",
       method: method,
-      explain: "2×2行列の行列式は「左上×右下 − 右上×左下」です。負の数を引くときの符号ミスに気をつけましょう。"
+      explain: "【授業スライド 定理6・定義10】2次正方行列の行列式は |A| = a₁₁a₂₂ − a₁₂a₂₁ です。負の数を引くときの符号ミスに注意しましょう。"
     };
   }
 
@@ -794,7 +824,7 @@
       answer: det, answerDisplay: fStr(det), choices: makeNumericChoices(det),
       inputHint: "整数で入力してください",
       method: sarrusText(M),
-      explain: "3×3行列の行列式はサラスの公式で直接計算できます。0を含む行・列がある場合は余因子展開でも手早く計算できます。"
+      explain: "【練習問題1】3×3行列の行列式はサラスの公式で計算できます。0を含む行・列がある場合は、その行・列で余因子展開（定義12）をしても同じ結果になります。"
     };
   }
 
@@ -804,7 +834,7 @@
     var ans = "(" + v2 + "-" + v1 + ")(" + v3 + "-" + v1 + ")(" + v3 + "-" + v2 + ")";
     var alt = "(" + v1 + "-" + v2 + ")(" + v2 + "-" + v3 + ")(" + v3 + "-" + v1 + ")";
     var choices = shuffle([
-      ans,
+      alt,
       "(" + v1 + "-" + v2 + ")(" + v1 + "-" + v3 + ")(" + v2 + "-" + v3 + ")",
       "(" + v2 + "+" + v1 + ")(" + v3 + "+" + v1 + ")(" + v3 + "+" + v2 + ")",
       "(" + v2 + "-" + v1 + ")(" + v3 + "-" + v1 + ")(" + v2 + "-" + v3 + ")"
@@ -813,28 +843,28 @@
       + "| 1  " + v1 + "  " + v1 + "² |\n"
       + "| 1  " + v2 + "  " + v2 + "² |\n"
       + "| 1  " + v3 + "  " + v3 + "² |\n\n"
-      + "【手順1】第2行 − 第1行，第3行 − 第1行 を行い、第1列を (1, 0, 0) にする\n"
+      + "【手順1】2行目から1行目を引く、3行目から1行目を引く（定理24）\n"
       + "| 1    " + v1 + "        " + v1 + "²      |\n"
       + "| 0  " + v2 + "-" + v1 + "   " + v2 + "²-" + v1 + "² |\n"
       + "| 0  " + v3 + "-" + v1 + "   " + v3 + "²-" + v1 + "² |\n\n"
-      + "【手順2】第1列で余因子展開し、2乗の差を因数分解する\n"
+      + "【手順2】第1列で次数を落とし（定理25）、2乗の差を因数分解する\n"
       + "= | " + v2 + "-" + v1 + "   (" + v2 + "-" + v1 + ")(" + v2 + "+" + v1 + ") |\n"
       + "  | " + v3 + "-" + v1 + "   (" + v3 + "-" + v1 + ")(" + v3 + "+" + v1 + ") |\n\n"
-      + "【手順3】第1行から (" + v2 + "-" + v1 + ")、第2行から (" + v3 + "-" + v1 + ") をくくり出す\n"
-      + "= (" + v2 + "-" + v1 + ")(" + v3 + "-" + v1 + ") × | 1  " + v2 + "+" + v1 + " |\n"
-      + "                     | 1  " + v3 + "+" + v1 + " |\n\n"
+      + "【手順3】1行目から (" + v2 + "-" + v1 + ")、2行目から (" + v3 + "-" + v1 + ") をくくり出す（定理21）\n"
+      + "= (" + v2 + "-" + v1 + ")(" + v3 + "-" + v1 + ") | 1  " + v2 + "+" + v1 + " |\n"
+      + "                   | 1  " + v3 + "+" + v1 + " |\n\n"
       + "【手順4】2×2行列式を計算する\n"
       + "= (" + v2 + "-" + v1 + ")(" + v3 + "-" + v1 + "){(" + v3 + "+" + v1 + ") − (" + v2 + "+" + v1 + ")}\n"
-      + "= " + ans;
+      + "= " + ans + " = " + alt;
     return {
       section: 2, sub: sub, id: "2-(" + sub + ")", category: "大問2：行列式（因数分解）", type: "vander", vars: vars,
       prompt: "次の行列の行列式を求め、因数分解せよ。",
       mathHTML: renderMatrixHTML(M), paperMathHTML: renderMatrixHTML(M),
       paperAnsHeader: "解答（因数分解）", paperAnsPrefix: "", singleColChoice: true,
-      answer: ans, answerDisplay: ans + "  （別表現: " + alt + "）", choices: choices,
-      inputHint: "例: " + ans + " または " + alt,
+      answer: alt, answerDisplay: alt + "  （別表現: " + ans + "）", choices: choices,
+      inputHint: "例: " + alt + " または " + ans,
       method: method,
-      explain: "ファンデルモンドの行列式と呼ばれる頻出問題です。展開せずに行基本変形で共通因数を作るのが鉄則です。" + ans + " と " + alt + " は同値です。"
+      explain: "【授業スライド 定理21・24・25 ／ 練習問題1 大問4】文字式の行列式はそのまま展開せず、定理24で0を作り、定理21で共通因数をくくり出すのが基本です。" + alt + " と " + ans + " は負号を2回反転させているため同値です。"
     };
   }
 
@@ -848,7 +878,7 @@
       answer: res.det, answerDisplay: fStr(res.det), choices: makeNumericChoices(res.det),
       inputHint: "整数で入力してください",
       method: res.text,
-      explain: "4×4以上の行列式はサラスの公式が使えません。行基本変形で上三角行列にするか、1列に0を並べて余因子展開で3×3へ次数を下げましょう。"
+      explain: "【授業スライド 定理22・24・25 ／ 練習問題1・2】4次以上の行列式ではサラスの公式は使えません。行（または列）の基本変形で0を並べてから定理25・余因子展開で次数を落とします。"
     };
   }
 
@@ -868,14 +898,14 @@
       var sign = ((singleRow + col) % 2 === 0) ? 1 : -1;
       var sub4 = minorMatrix(M, singleRow, col);
       var subRes = detWithSteps(sub4);
-      methodText = "【ステップA】0が4つ並ぶ第" + (singleRow + 1) + "行で余因子展開する\n"
+      methodText = "【ステップ1】0が4つ並ぶ第" + (singleRow + 1) + "行について余因子展開する（定義11・定義12）\n"
         + "非ゼロ成分は (" + (singleRow + 1) + ", " + (col + 1) + ") 成分の " + val + " のみ。\n"
-        + "符号は (-1)^(" + (singleRow + 1) + "+" + (col + 1) + ") = " + (sign === 1 ? "+1" : "-1") + " なので、\n"
-        + "元の行列式 = " + (sign === 1 ? "" : "-") + "(" + val + ") × (第" + (singleRow + 1) + "行・第" + (col + 1) + "列を除いた4×4行列式)\n\n"
-        + "【ステップB】残った4×4小行列の行列式を計算する\n"
+        + "余因子の符号は (−1)^(" + (singleRow + 1) + "+" + (col + 1) + ") = " + (sign === 1 ? "+1" : "−1") + " なので、\n"
+        + "|A| = " + (sign === 1 ? "" : "(−1) × ") + "(" + val + ") × (第" + (singleRow + 1) + "行・第" + (col + 1) + "列を除いた4×4行列式)\n\n"
+        + "【ステップ2】残った4×4行列式を基本変形で計算する\n"
         + subRes.text + "\n\n"
-        + "【ステップC】最初の係数を掛けて答えを出す\n"
-        + (sign === 1 ? "" : "(-1) × ") + "(" + val + ") × (" + fStr(subRes.det) + ") = " + fStr(det);
+        + "【ステップ3】最初の係数を掛けて答えを出す\n"
+        + "|A| = " + (sign === 1 ? "" : "(−1) × ") + "(" + val + ") × (" + fStr(subRes.det) + ") = " + fStr(det);
     } else {
       methodText = detWithSteps(M).text;
     }
@@ -887,15 +917,37 @@
       answer: det, answerDisplay: fStr(det), choices: makeNumericChoices(det),
       inputHint: "整数で入力してください",
       method: methodText,
-      explain: "5×5行列では必ず「0が多い行・列」を探します。非ゼロが1つだけの行・列で展開すれば、一瞬で4×4の問題に帰着できます。"
+      explain: "【練習問題2 大問2(1) 類題／同一形式】5次行列式は、まず0が最も多く並んだ行・列で余因子展開（定義12）をして一気に次数を下げるのが授業の定石です。"
     };
   }
 
+  // ===== 大問3：連立1次方程式（定理33 Cramerの公式 ＋ 掃き出し法） =====
   function buildQ3(sub, A, b, sol, vars, targetIdx) {
     var targetVar = vars[targetIdx];
     var ans = frac(sol[targetIdx], 1);
     var sysHTML = renderSystemHTML(A, b, vars);
-    var method = solveWithSteps(A, b, vars) + "\n\nよって指定された未知数は " + targetVar + " = " + sol[targetIdx];
+    var method = "";
+    var explain = "";
+
+    if (A.length <= 3) {
+      var detA = detExact(A).n;
+      var Bi = A.map(function (row, r) {
+        return row.map(function (v, c) { return c === targetIdx ? b[r] : v; });
+      });
+      var detBi = detExact(Bi).n;
+      var cramerBlock = "【解法1：Cramerの公式（授業スライド 定理33 ／ 練習問題3）】\n"
+        + "係数行列の行列式 |A|：\n" + formatMatText(A, null, true) + " = " + detA + "\n\n"
+        + "第" + (targetIdx + 1) + "列を右辺ベクトル b で置き換えた行列式 B_" + targetVar + "：\n"
+        + formatMatText(Bi, null, true) + " = " + detBi + "\n\n"
+        + "定理33より  " + targetVar + " = B_" + targetVar + " / |A| = " + detBi + " / " + detA + " = " + sol[targetIdx] + "\n\n"
+        + "────────────────────────────────────\n";
+      method = cramerBlock + solveWithSteps(A, b, vars);
+      explain = "【授業スライド 定理33・掃き出し法 ／ 練習問題3・4】指定された1つの未知数だけを求めたい場合、2元・3元では Cramer の公式 x_i = B_i / |A| が非常に有効です。拡大係数行列 [A | b] の簡約化（掃き出し法）でも同じ解が得られます。";
+    } else {
+      method = solveWithSteps(A, b, vars) + "\n\nよって指定された未知数は " + targetVar + " = " + sol[targetIdx];
+      explain = "【授業スライド 掃き出し法 ／ 練習問題4・5】4元連立1次方程式では、拡大係数行列 [A | b] に行の基本変形を繰り返して簡約化するのが最も確実です。最後に元の式に代入して検算しましょう。";
+    }
+
     return {
       section: 3, sub: sub, id: "3-(" + sub + ")", category: "大問3：連立1次方程式", type: "frac",
       prompt: "次の連立方程式を解き、指定された未知数 " + targetVar + " の値を求めよ。",
@@ -905,53 +957,46 @@
       answer: ans, answerDisplay: targetVar + " = " + fStr(ans), choices: makeNumericChoices(ans),
       inputHint: "整数で入力してください（例: -4, 3）",
       method: method,
-      explain: "拡大係数行列 [A | b] を行基本変形で左半分が単位行列になるまで掃き出すと、右端の列がそのまま解になります。出た解を元の式に代入して検算すると確実です。"
+      explain: explain
     };
   }
 
+  // ===== 大問4：逆行列の成分（定理6 ／ 掃き出し法 [A|E]→[E|A⁻¹] ／ 定理28 余因子行列） =====
   function buildQ4(sub, M, rIdx, cIdx) {
     var det = detExact(M);
-    var inv = invExact(M);
-    var ans = inv[rIdx][cIdx];
     var posLabel = "(" + (rIdx + 1) + ", " + (cIdx + 1) + ") 成分";
+    var invRes = invWithSteps(M);
+    var inv = invRes.inv;
+    var ans = inv[rIdx][cIdx];
     var method = "";
-    var extraHint = "逆行列の (i, j) 成分だけを求めるときは、余因子公式 (A⁻¹)_{i,j} = (-1)^{i+j} M_{j,i} / |A| を使うと全成分を計算せずに済みます（行と列が入れ替わる点に注意）。";
+    var explain = "";
 
     if (M.length === 2) {
       var a = M[0][0], b = M[0][1], c = M[1][0], d = M[1][1];
-      method = "【手順1】行列式 |A| を求める\n"
-        + "|A| = (" + a + ")×(" + d + ") − (" + b + ")×(" + c + ") = " + fStr(det) + "\n\n"
-        + "【手順2】2×2逆行列の公式 A⁻¹ = (1/|A|) [ d, -b / -c, a ] を使う\n"
-        + "A⁻¹ = (1/" + fStr(det) + ") ×\n"
-        + formatMatText([[d, -b], [-c, a]], null, false) + "\n"
-        + "    =\n"
-        + formatMatText(inv, null, false) + "\n\n"
-        + "【手順3】" + posLabel + " を読み取る → " + fStr(ans);
-      extraHint = "2×2行列の逆行列は「主対角成分を入れ替え、副対角成分の符号を反転し、行列式で割る」公式で即座に求まります。";
+      method = "【定理6（2次正方行列の逆行列公式）】\n"
+        + "1. |A| = (" + a + ")×(" + d + ") − (" + b + ")×(" + c + ") = " + fStr(det) + " ≠ 0\n"
+        + "2. A⁻¹ = (1/|A|) × ( d  -b / -c  a ) に代入：\n"
+        + "A⁻¹ = (1/" + fStr(det) + ") ×\n" + formatMatText([[d, -b], [-c, a]], null, false) + "\n"
+        + "    =\n" + formatMatText(inv, null, false) + "\n\n"
+        + "よって " + posLabel + " は " + fStr(ans);
+      explain = "【授業スライド 定理6】2×2行列 A = (a₁₁ a₁₂ / a₂₁ a₂₂) は |A| ≠ 0 のとき正則で、A⁻¹ = (1/|A|)(a₂₂ -a₁₂ / -a₂₁ a₁₁) で求まります。";
     } else {
       var mSub = minorMatrix(M, cIdx, rIdx);
       var mDet = detExact(mSub);
       var cofSign = ((rIdx + cIdx) % 2 === 0) ? 1 : -1;
       var cof = cofSign === 1 ? mDet : frac(-mDet.n, mDet.d);
-      var detStepsText = M.length === 3 ? sarrusText(M) : detWithSteps(M).text;
-      var subStepsText = mSub.length === 2
-        ? "(" + mSub[0][0] + ")×(" + mSub[1][1] + ") − (" + mSub[0][1] + ")×(" + mSub[1][0] + ") = " + fStr(mDet)
-        : sarrusText(mSub);
+      method = invRes.text + "\n\nよって指定された " + posLabel + " は " + fStr(ans) + "\n\n"
+        + "【別解：定理28（余因子行列 Ã）で1成分だけ直接求める】\n"
+        + "注意12より (A⁻¹)_{" + (rIdx + 1) + "," + (cIdx + 1) + "} = A_{" + (cIdx + 1) + "," + (rIdx + 1) + "} / |A|（添字の転置に注意）\n"
+        + "・|A| = " + fStr(det) + "\n"
+        + "・余因子 A_{" + (cIdx + 1) + "," + (rIdx + 1) + "} = (−1)^(" + (cIdx + 1) + "+" + (rIdx + 1) + ") × (" + fStr(mDet) + ") = " + fStr(cof) + "\n"
+        + "・(A⁻¹)_{" + (rIdx + 1) + "," + (cIdx + 1) + "} = (" + fStr(cof) + ") / (" + fStr(det) + ") = " + fStr(ans);
 
-      method = "余因子公式 (A⁻¹)_{" + (rIdx + 1) + "," + (cIdx + 1) + "} = (-1)^(" + (cIdx + 1) + "+" + (rIdx + 1) + ") × M_{" + (cIdx + 1) + "," + (rIdx + 1) + "} / |A| を使う。\n\n"
-        + "【ステップ1】元の行列の行列式 |A| を求める\n"
-        + detStepsText + "\n\n"
-        + "【ステップ2】第" + (cIdx + 1) + "行・第" + (rIdx + 1) + "列を除いた小行列式 M_{" + (cIdx + 1) + "," + (rIdx + 1) + "} を求める\n"
-        + formatMatText(mSub, null, true) + "\n"
-        + subStepsText + "\n\n"
-        + "【ステップ3】符号を掛けて |A| で割る\n"
-        + "余因子 Δ_{" + (cIdx + 1) + "," + (rIdx + 1) + "} = (" + (cofSign === 1 ? "+1" : "-1") + ") × (" + fStr(mDet) + ") = " + fStr(cof) + "\n"
-        + "(A⁻¹)_{" + (rIdx + 1) + "," + (cIdx + 1) + "} = (" + fStr(cof) + ") / (" + fStr(det) + ") = " + fStr(ans);
-
+      explain = "【授業スライド 掃き出し法・定理28・注意12 ／ 練習問題2・6】逆行列全体を求めるときは [A | E] → [E | A⁻¹] の簡約化（練習問題6）が確実です。1成分だけ欲しいときは定理28 (A⁻¹)_{i,j} = A_{j,i} / |A| を使うと速く求まります（添字が j, i と転置される点に注意）。";
       if (M.length === 4 && M[1][0] === 0 && M[2][0] === 0 && M[3][0] === 0 && M[2][1] === 0 && M[3][1] === 0 && M[3][2] === 0) {
-        extraHint = "【時短テクニック】上三角行列の逆行列の対角成分は、元の対角成分の逆数（1/" + M[rIdx][cIdx] + " = " + fStr(ans) + "）になります。";
+        explain = "【練習問題6 (7) 同一形式】上三角行列の逆行列も上三角行列となり、対角成分は元の対角成分の逆数（1/" + M[rIdx][cIdx] + " = " + fStr(ans) + "）になります。" + explain;
       } else if (M.length === 4 && M[2][0] === 0 && M[2][1] === 0 && M[3][0] === 0 && M[3][1] === 0) {
-        extraHint = "【時短テクニック】左下が零行列のブロック上三角行列なので、右下2×2ブロックだけの逆行列を求めればそのまま全体の右下2×2ブロックになります。";
+        explain = "【練習問題6 (9) 類題・定理26応用】左下が零行列 O のブロック上三角行列なので、右下2×2ブロック D の逆行列 D⁻¹ がそのまま全体の右下ブロックになります。" + explain;
       }
     }
 
@@ -964,7 +1009,7 @@
       answer: ans, answerDisplay: fStr(ans), choices: makeNumericChoices(ans),
       inputHint: "整数または既約分数で入力してください（例: 3/2, -2）",
       method: method,
-      explain: extraHint
+      explain: explain
     };
   }
 
@@ -1204,7 +1249,7 @@
           }
           var inp = document.createElement("input");
           inp.type = "text"; inp.className = "paper-input"; inp.autocomplete = "off";
-          inp.placeholder = q.type === "sign" ? "+ / -" : (q.type === "vander" ? "(b-a)..." : "");
+          inp.placeholder = q.type === "sign" ? "+ / -" : (q.type === "vander" ? "(a-b)..." : "");
           inp.value = state.userAnswers[idx] || "";
           inp.addEventListener("input", function () { state.userAnswers[idx] = inp.value.trim(); updatePaperAnsweredCount(); });
           ansBody.appendChild(inp);
@@ -1392,7 +1437,7 @@
         '</div>' +
         '<div class="detail-block"><h4>【解き方（計算手順）】</h4><pre class="mono-steps">' + escapeHTML(q.method) + '</pre></div>' +
         '<div class="detail-block"><h4>【解答】</h4><pre>' + escapeHTML(q.answerDisplay) + '</pre></div>' +
-        '<div class="detail-block"><h4>【解説・ポイント】</h4><pre>' + escapeHTML(q.explain) + '</pre></div>';
+        '<div class="detail-block"><h4>【授業スライド・プリント対応解説】</h4><pre>' + escapeHTML(q.explain) + '</pre></div>';
       list.appendChild(card);
     }
     if (shown === 0) {
